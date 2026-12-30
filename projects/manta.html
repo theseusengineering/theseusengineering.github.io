@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M.A.N.T.A., autonomous reef catamaran | Cal’s Workshop</title>
+<meta name="description" content="An autonomous catamaran designed to photograph coral reefs: CAD, mechanisms, simulation, testing and prototyping by Callum Flint.">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<style>
+/* this page only */
+#boat{position:relative;aspect-ratio:1400/791;background:#d9dcde;border-radius:6px;overflow:hidden}
+#boat canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;cursor:grab}
+#boat canvas:active{cursor:grabbing}#boat canvas:focus-visible{outline-offset:-3px}
+#boat img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#boat.live canvas{opacity:1}#boat.live img{display:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0}
+.bar label{display:flex;flex:1 1 260px;align-items:center;gap:12px;min-height:44px;font-weight:700}
+.bar input{flex:1;min-width:0;max-width:460px;min-height:44px;margin:0;accent-color:var(--blue)}
+.bar .pause{min-height:44px}.bar output{min-width:7.5rem;font-variant-numeric:tabular-nums}
+#drop{position:relative;display:grid;grid-template-columns:2fr 3fr;gap:16px}
+#drop canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#drop .win{position:relative;height:min(680px,76vh);border-radius:6px;overflow:hidden;background:#e3e7e9}
+#drop .win img{width:100%;height:100%;object-fit:cover}
+#drop .win b{display:none;position:absolute;z-index:1;left:0;top:0;color:#10242f;font-size:1rem;line-height:1}
+#drop.live canvas{opacity:1}#drop.live .win{background:none}#drop.live .win img{display:none}#drop.live .win b{display:block}
+.under{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin:8px 0 0;max-width:none;font-size:1rem;color:var(--soft)}
+.pair figure,.side figure{margin-top:0}.pair{margin:32px 0;pointer-events:auto}.pair img,.loopbox video,.load img{width:100%}.load img{border-radius:6px}
+.half{align-items:start}.half figure{margin:0}
+.panel img{width:100%}.panel>a,.sheets a,.half figure>a{display:block}
+@media(min-width:761px){.side.wideright{grid-template-columns:5fr 7.5fr;gap:24px}.side.wideleft{grid-template-columns:7.5fr 5fr;gap:24px}}
+.sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;list-style:none;margin:24px 0;padding:0;max-width:none}
+.sheets li{margin:0}.sheets img{width:100%;display:block}.sheets span{display:block;margin-top:6px;font-size:1rem;line-height:1.35}
+.weigh{display:grid;grid-template-columns:4fr 7fr;gap:24px;align-items:start;margin:32px 0}.weigh figure{margin:0 0 20px}.weigh img{width:100%;border-radius:6px}
+.report{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start;margin:24px 0}.report img{width:100%;display:block}
+.report ul{margin:0 0 20px}.get{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}.get a{display:inline-block;padding:10px 18px;border:1px solid var(--rule);border-radius:4px;background:#15181b;color:var(--ink);text-decoration:none;font-weight:700}.get a:hover{border-color:var(--ink)}
+@media(max-width:760px){
+ .loopbox .pause{position:static;margin-top:10px}
+ .bar #lower+label{order:1;flex-basis:100%}#drop{grid-template-columns:1fr}#drop .win{height:min(380px,48vh)}#drop .win+.win{height:min(320px,38vh)}.under{display:none}
+ .sheets{grid-template-columns:1fr 1fr}.weigh{grid-template-columns:1fr}.report{grid-template-columns:1fr;gap:20px}.report>a{max-width:200px}
+ .side figure img{max-width:none}.half{gap:28px}
+ .cards thead{position:absolute;left:-999px}.cards tr{display:grid;grid-template-columns:7.5rem 1fr;padding:12px 0;border-top:1px solid var(--rule)}
+ .cards td{border:0;padding:2px 0}.cards td::before{content:attr(data-h)}.cards td{display:contents}.cards td>span{padding:2px 0}
+ .cards td:first-child{display:block;grid-column:1/-1;font-weight:700}.cards td:first-child::before{content:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="name" href="../index.html">Cal’s Workshop</a>
+<nav aria-label="Main"><a href="../contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav>
+</header>
+<main id="main" class="wrap">
+<h1 style="padding-top:24px">M.A.N.T.A.</h1>
+<p class="full">Marine Autonomous Navigation Tracking and Assessment</p>
+<figure style="margin:0 0 40px">
+<div id="boat">
+<canvas role="img" aria-label="3D model of the catamaran. Left and right arrow keys turn it. The slider below pulls it apart."></canvas>
+<img src="../img/manta-hero-1400.webp" srcset="../img/manta-hero-700.webp 700w, ../img/manta-hero-1400.webp 1400w" sizes="(max-width:1120px) 100vw, 1072px" width="1400" height="791" alt="The CAD model of the catamaran: see-through hulls with yellow battery packs inside, and two chain drums and a cable reel on the centre rack" fetchpriority="high">
+</div>
+<div class="bar"><label>Pull it apart <input type="range" id="apart" min="0" max="100" value="0" disabled></label></div>
+<figcaption>The real CAD model, minus the screws. Drag to turn it. It’s thinned from 1.77 million triangles to about 424,000 so it loads quickly.</figcaption>
+</figure>
+<div class="head" style="padding-top:0">
+<div>
+<p class="lede">A 1.2 m autonomous catamaran designed to follow a set path over a reef, lower a camera and photograph the coral for signs of bleaching.</p>
+<p>Reefs are often surveyed by divers, or by a person towed behind a boat. That limits how often it happens and how much reef gets covered. The Australian Institute of Marine Science calls traditional monitoring “expensive, labour-intensive, and limited by safety considerations and logistics”. We designed a boat that could repeat the same path with fewer people.</p>
+<p>I did the CAD, mechanisms, flow simulation, buoyancy testing and physical prototyping, and designed the power transmission for the Manta-Loc, the camera pole below. I also prepared the part and sub-assembly drawings and sourced the parts.</p>
+<p>As a team, we worked on the sensors and requirements. A teammate chose the thrusters, designed their mounts and wrote up the Manta-Loc drive analysis.</p>
+</div>
+<dl class="facts" style="margin:0">
+<dt>Status</dt><dd>Designed. Hull tested at 0.28 scale. Not built full size.</dd>
+<dt>Team</dt><dd>Eight students</dd>
+<dt>Course</dt><dd>DESN2000, UNSW, Term 3 2026</dd>
+<dt>Tools</dt><dd>Fusion 360, Python, FluidX3D, 3D printing</dd>
+<dt>Report</dt><dd><a href="#report">Read the full 84-page report</a></dd>
+</dl>
+</div>
+
+<figure><video src="../files/manta-assembly.mp4" poster="../img/manta-assembly.jpg" width="1280" height="720" muted loop playsinline data-loop preload="none" aria-label="CAD animation of the whole boat going together: batteries and lids into the hulls, the frame across them, the chain drums, motor and cable reel, then the camera pod underneath. The finished boat turns once at the end."></video><figcaption>Every part of the boat going together, sped up. CAD animation.</figcaption></figure>
+<figure><video src="../files/manta-survey.mp4" poster="../img/manta-survey.jpg" width="1280" height="720" muted loop playsinline data-loop preload="none" aria-label="Animation of the camera pod moving over a reef on its pole. A cone from the front of the pod turns from yellow to red as it reaches a coral tower, and the pod is pulled up over it."></video><figcaption>The plan, as an animation. Green is what the camera sees. The cone at the front is a sounder: it turns red when coral is in the way, and the pole pulls the camera up. The boat has never been in the sea, and this shows the 0.5 m/s we wanted. The final design manages 0.05 m/s.</figcaption></figure>
+
+<h2>The Manta-Loc, a camera pole that stores on drums</h2>
+<p>The camera has to go down 5 m from a 1.2 m boat and stay there. An early version used a cable. A cable can only pull, so when a current pushed the camera up, it collapsed.</p>
+<p>This one uses two bicycle chains with a custom clip on every link. Each chain bends on its own. When they meet, the clips hook together and the pair becomes a stiff pole. On the way up they separate and wind onto two drums. One motor and one worm gear drive both chains, which keeps them half a link apart.</p>
+<p>The drive is designed but not built.</p>
+<figure>
+<div class="bar"><button type="button" class="pause" id="lower" disabled>Lower it</button><label><span class="hush">How much pole is out</span><input type="range" id="depth" min="0" max="4809" step="1" value="0" disabled></label><output id="depthnow" for="depth">0.19 m of pole</output></div>
+<div id="drop">
+<div class="win"><img src="../img/manta-drop-1.webp" width="900" height="1470" alt="The whole boat from the side with the camera up" loading="lazy"><b aria-hidden=true>0 m</b><b aria-hidden=true>1 m</b><b aria-hidden=true>2 m</b><b aria-hidden=true>3 m</b><b aria-hidden=true>4 m</b><b aria-hidden=true>5 m</b></div>
+<div class="win"><img src="../img/manta-drop-2.webp" width="900" height="970" alt="Close-up of the drive: two large chain drums with the motor and the two chains between them" loading="lazy"></div>
+<canvas role="img" aria-label="Two views of the CAD model as the camera goes down: the whole boat from the side, and a close-up of the two chains leaving their drums and locking into one pole"></canvas>
+</div>
+<p class="under" aria-hidden="true"><span>The whole boat</span><span>Close up, with the housing see-through</span></p>
+<figcaption>Fully down, there is 5 m of pole. The ruler starts at the waterline. This is the CAD model moving at the design’s real gear ratios, from my deployment study, sped up. The camera cable isn’t shown unwinding here.</figcaption>
+</figure>
+<figure class="panel"><a href="../img/manta-panel-clip.webp"><picture><source media="(max-width:760px)" srcset="../img/manta-panel-clip-phone.webp" width="1200" height="613"><img class="paper" src="../img/manta-panel-clip.webp" width="2000" height="1021" alt="Exploded and assembled views of the clip: an outer chain link, a gold clip, a navy clip that is the same part flipped over, and an inner chain link. Labels point to the hook, the slot and the pin notches." loading="lazy"></picture></a><figcaption>The final clip. The same part fits both chains: flip one over and its hook drops into the other’s slot. Select it to see it larger.</figcaption></figure>
+<div class="side even half wideright">
+<figure><img class="paper" src="../img/manta-sketch-1048.webp" srcset="../img/manta-sketch-560.webp 560w, ../img/manta-sketch-1048.webp 1048w" sizes="(max-width:760px) 100vw, 420px" width="1048" height="1376" alt="Coloured pen sketch on grid paper: two red bike chains side by side, and green and yellow hooked clips that interlock" loading="lazy"><figcaption>My first sketch: two bike chains, half a link apart, with clips that hook together</figcaption></figure>
+<figure><a href="../img/manta-panel-drive.webp"><img class="paper" src="../img/manta-panel-drive.webp" width="1700" height="1498" alt="Labelled CAD view of the drive: navy and gold chains come off two sprockets and close into one column, driven by a motor shaft and two worm wheels that turn opposite ways" loading="lazy"></a><figcaption>The final drive in CAD. The clips only keep the pole straight. The steel chain carries the load.</figcaption></figure>
+</div>
+<figure><video src="../files/manta-zip-wide.mp4" poster="../img/manta-zip-wide.jpg" width="1200" height="674" muted loop playsinline data-loop preload="none" aria-label="CAD animation of a navy chain and a gold chain leaving two sprockets and locking into one straight column"></video><figcaption>The two chains meet half a link out of step and lock. CAD animation.</figcaption></figure>
+<h3>Storing the chain and the cable</h3>
+<div class="side even half wideleft">
+<div>
+<figure><a href="../img/manta-panel-drums.webp"><img class="paper" src="../img/manta-panel-drums.webp" width="1700" height="1101" alt="Labelled CAD view of the two chain storage drums on threaded axles, with arrows showing each one slides 126 mm" loading="lazy"></a><figcaption>Each drum holds 5.33 m of chain and slides along a threaded axle as it turns, so the chain always comes off in the same place.</figcaption></figure>
+<p style="margin-top:24px">The camera’s cable winds onto its own reel. A belt from the same drive turns the reel, so each turn of the sprocket lets out 101.6 mm of chain and 101.6 mm of cable. A lead screw lays the cable in one neat layer.</p>
+</div>
+<figure><video src="../files/manta-reel.mp4" poster="../img/manta-reel.jpg" width="900" height="994" muted loop playsinline data-loop preload="none" aria-label="CAD animation circling the cable reel as it lets out cable while the two chains below lock into a pole"></video><figcaption>The reel and the chain running together. Orange marks show the belts and cable moving. CAD animation.</figcaption></figure>
+</div>
+<h3>The camera pod</h3>
+<p>A GoPro sits in a sealed box in the middle of the pod and looks straight down through a window, with a light on each side of it. The ends of the pod fill with water, which leaves only the camera box to seal.</p>
+<figure class="panel"><a href="../img/manta-panel-pod.webp"><picture><source media="(max-width:760px)" srcset="../img/manta-panel-pod-phone.webp" width="1200" height="492"><img class="paper" src="../img/manta-panel-pod.webp" width="2000" height="1021" alt="Labelled CAD views of the camera pod from below and see-through, showing the GoPro in a sealed dry box, two lights and two sounders" loading="lazy"></picture></a><figcaption>The camera pod from below, and see-through. Select it to see it larger.</figcaption></figure>
+<p>The interlocking idea is the same one used in Tsubaki’s commercial Zip Chain Actuator. None of their parts are used.</p>
+
+<h2>The drawings</h2>
+<p>I drew a sheet for each assembly, with exploded views and parts lists, and a drawing for each part. Select one to read it.</p>
+<ul class="sheets">
+<li><a href="../img/manta-000.webp"><img class="paper" src="../img/manta-000-small.webp" width="640" height="453" alt="" loading="lazy"><span>Whole boat</span></a></li>
+<li><a href="../img/manta-001.webp"><img class="paper" src="../img/manta-001-small.webp" width="640" height="453" alt="" loading="lazy"><span>Manta-Loc drive</span></a></li>
+<li><a href="../img/manta-002.webp"><img class="paper" src="../img/manta-002-small.webp" width="640" height="453" alt="" loading="lazy"><span>Cable reel</span></a></li>
+<li><a href="../img/manta-003.webp"><img class="paper" src="../img/manta-003-small.webp" width="640" height="453" alt="" loading="lazy"><span>Hulls</span></a></li>
+<li><a href="../img/manta-004.webp"><img class="paper" src="../img/manta-004-small.webp" width="640" height="453" alt="" loading="lazy"><span>Thrusters and steering</span></a></li>
+<li><a href="../img/manta-005.webp"><img class="paper" src="../img/manta-005-small.webp" width="640" height="453" alt="" loading="lazy"><span>Centre rack</span></a></li>
+<li><a href="../img/manta-006.webp"><img class="paper" src="../img/manta-006-small.webp" width="640" height="453" alt="" loading="lazy"><span>Camera pod</span></a></li>
+<li><a href="../img/manta-007.webp"><img class="paper" src="../img/manta-007-small.webp" width="640" height="453" alt="" loading="lazy"><span>Clip and chain</span></a></li>
+</ul>
+<p>The part drawings start on <a href="../files/manta-final-report.pdf#page=58">page 58 of the report</a>.</p>
+
+<h2>Buoyancy test</h2>
+<p>I printed the chosen hull at 0.28 scale to check that it floats the way the CAD says.</p>
+<div class="weigh">
+<figure><img src="../img/manta-bt-weigh-model-1400.webp" srcset="../img/manta-bt-weigh-model-640.webp 640w, ../img/manta-bt-weigh-model-1400.webp 1200w" sizes="(max-width:760px) 100vw, 380px" width="1200" height="1600" alt="The white printed catamaran model sitting in a metal bowl on a kitchen scale" loading="lazy"><figcaption>The 0.28-scale model weighed 395.2 g.</figcaption></figure>
+<div>
+<figure><img src="../img/manta-bt-static-model-c-1400.webp" srcset="../img/manta-bt-static-model-c-640.webp 640w, ../img/manta-bt-static-model-c-1400.webp 1400w" sizes="(max-width:760px) 100vw, 660px" width="1400" height="824" alt="The model floating level in a clear tub, seen from the side" loading="lazy"><figcaption>Floating on its own</figcaption></figure>
+<p>I floated the model in tap water, pressed down on it through a kitchen scale, and filmed the scale and the waterline on two phones. Lining up the two soundtracks matched each load to the right waterline.</p>
+</div>
+</div>
+<figure><video poster="../img/manta-push-pair.jpg" width="1296" height="576" muted loop playsinline data-loop preload="none" aria-label="Two videos in step: the model sinking in the tub until its bow deck goes under, and a hand pressing on the kitchen scale above it"><source media="(max-width:760px)" src="../files/manta-push-stack.mp4"><source src="../files/manta-push-pair.mp4"></video><figcaption>The same moment on both phones: the waterline, and how hard I’m pushing. Played at 1.5 times speed.</figcaption></figure>
+<figure class="panel"><a href="../img/manta-reader.webp"><img src="../img/manta-reader.webp" width="1761" height="924" alt="A dark browser page with four video views of the test side by side, and a table of scale and waterline readings" loading="lazy"></a><figcaption>The page I used to read the videos. It keeps both in step, and clicking the ruler marks on the hull turns pixels into millimetres. Select it to see it larger.</figcaption></figure>
+<p>The kitchen scale’s own weight turned out to matter most. Its manual said 310 g, which would have meant the model was carrying about 20% more than its volume allows. I weighed the scale and it was 130 g. With that, the results agreed with the CAD.</p>
+<figure class="load"><picture><source media="(max-width:760px)" srcset="../img/manta-load-phone.webp" width="720" height="740"><img src="../img/manta-load-wide.webp" width="1400" height="700" alt="Graph of deck height above water falling as load goes on. The 19 measured points sit close to the straight line the CAD predicted." loading="lazy"></picture><figcaption>How far the deck sits above the water as load goes on. Scaled up, the full-size boat could weigh 47.6 ± 1.7 kg before its deck reached the water. The CAD said 47.4 kg. The version with error bars is on <a href="../files/manta-final-report.pdf#page=29">page 29 of the report</a>.</figcaption></figure>
+
+<h2>Choosing one hull from 6,000</h2>
+<p>I used a Python program to generate and test hulls within the size limits. I ran 6,000. Only 1,318 were shapes that could exist, and 31 of those met every requirement at the 15 kg I first assumed.</p>
+<figure><video src="../files/manta-search.mp4" poster="../img/manta-search.jpg" width="1280" height="560" muted loop playsinline data-loop preload="none" aria-label="Animation of hull shapes changing while dots fill a graph of drag against tilt, ending on the chosen hull"></video><figcaption>Each dot is one of the 1,318 hulls that could exist. Further left tilts less, and lower has less drag. The orange star is the one I chose.</figcaption></figure>
+<p>Tilt and spare buoyancy decided it, not drag, which is why the hull is as long as the 1.2 m limit allows.</p>
+<figure class="panel"><a href="../img/manta-panel-hull.webp"><picture><source media="(max-width:760px)" srcset="../img/manta-panel-hull-phone.webp" width="1100" height="1106"><img class="paper" src="../img/manta-panel-hull.webp" width="2000" height="1021" alt="The chosen hull: plan view, middle cross-section, all 13 cross-sections in a row, a table of the 11 dimensions searched and a graph of every hull tried" loading="lazy"></picture></a><figcaption>The hull I chose, and the range searched for each dimension. Select it to see it larger.</figcaption></figure>
+<p>Checking the program against known answers caught a mistake in my wave calculation, so I fixed it and ran every hull again.</p>
+<p>The design later grew to about 19.3 kg. I ran the search again at that weight and 151 hulls passed. Mine missed on spare buoyancy only, and a wider hull would fix it.</p>
+
+<h2>Most of the drag isn’t the hulls</h2>
+<p>I ran the boat through FluidX3D, an existing flow simulator, on grids of up to 163 million cells. The thrusters and rudders take the drag to about 2.7 times that of the bare hulls.</p>
+<div class="pair">
+<figure><img class="paper" src="../img/manta-flow-above.webp" width="710" height="364" alt="Flow around the two hulls seen from above the bow. Two dark blue trails of slow water run back from the sterns." loading="lazy"><figcaption>From above. Blue water is slower than the boat’s speed, white is the same and orange is faster.</figcaption></figure>
+<figure><img class="paper" src="../img/manta-flow-below.webp" width="710" height="364" alt="The same flow from below, with a patch of dark blue slow water behind each thruster and rudder, and a colour scale from 0.5 to 1.5 times boat speed" loading="lazy"><figcaption>From below. The dark patches sit behind the thrusters and rudders.</figcaption></figure>
+</div>
+<figure class="panel"><picture><source media="(max-width:760px)" srcset="../img/manta-drag-phone.webp" width="597" height="433"><img class="paper" src="../img/manta-drag.webp" width="1197" height="493" alt="Bar graphs of drag. At 0.3 m/s: 0.36 N for the bare hulls and 0.97 N with everything underwater attached. At 1.0 m/s: 4.04 N and 10.71 N." loading="lazy"></picture><figcaption>Drag on the finest grid, before correcting for grid size. Blue is the hulls and orange is the thrusters and their mounts. More detail is on <a href="../files/manta-final-report.pdf#page=27">page 27 of the report</a>.</figcaption></figure>
+<p>The whole boat comes to about 6.6 to 10 N at 1 m/s, against an estimated 16 N of thrust. This kind of simulation tends to read high, so I used it as the top of the range.</p>
+
+<h2>What passed and what didn’t</h2>
+<div class="scroll">
+<table class="num cards">
+<thead><tr><th scope="col">Requirement</th><th scope="col">Limit</th><th scope="col">Result</th><th scope="col">Outcome</th><th scope="col">How we know</th></tr></thead>
+<tr><td data-h="Requirement"><span>Average deck height above water</span></td><td data-h="Limit"><span>At least 75 mm</span></td><td data-h="Result"><span>92.8 ± 7.0 mm</span></td><td data-h="Outcome"><span>Met</span></td><td data-h="How we know"><span>Scale test</span></td></tr>
+<tr><td data-h="Requirement"><span>Lowest deck edge, worst case</span></td><td data-h="Limit"><span>At least 30 mm</span></td><td data-h="Result"><span>29.3 mm</span></td><td data-h="Outcome"><span>Marginal</span></td><td data-h="How we know"><span>Calculated</span></td></tr>
+<tr><td data-h="Requirement"><span>Bare-hull drag at 1.0 m/s</span></td><td data-h="Limit"><span>At most 6 N</span></td><td data-h="Result"><span>2.7 to 3.9 N</span></td><td data-h="Outcome"><span>Met</span></td><td data-h="How we know"><span>Simulation</span></td></tr>
+<tr><td data-h="Requirement"><span>Spare buoyancy</span></td><td data-h="Limit"><span>At least 150%</span></td><td data-h="Result"><span>147 ± 9%</span></td><td data-h="Outcome"><span>Marginal</span></td><td data-h="How we know"><span>Scale test</span></td></tr>
+<tr><td data-h="Requirement"><span>Tilt with the camera down</span></td><td data-h="Limit"><span>At most 3°</span></td><td data-h="Result"><span>4.1°</span></td><td data-h="Outcome"><span>Not met</span></td><td data-h="How we know"><span>Calculated</span></td></tr>
+<tr><td data-h="Requirement"><span>Camera lowering speed</span></td><td data-h="Limit"><span>Up to 0.5 m/s</span></td><td data-h="Result"><span>0.05 m/s</span></td><td data-h="Outcome"><span>Not met</span></td><td data-h="How we know"><span>Calculated</span></td></tr>
+</table>
+</div>
+<p style="margin-top:24px">These are at an estimated 19.29 kg, which is the light end of the range. Moving the batteries forward should bring the tilt down to about 2.5°, and cutting the weight to 18.5 kg should fix the buoyancy.</p>
+<p>At 0.05 m/s, lowering the camera the full 5 m takes about 100 seconds. The nylon gears are what limit it. Bronze ones would be fast enough, but would need a brake.</p>
+<p>The next steps would be a full-size pool test and a durability test of the camera drive.</p>
+
+<h2 id="report">Read the full design report</h2>
+<div class="report">
+<a href="../files/manta-final-report.pdf"><img class="paper" src="../img/manta-report-cover.webp" width="910" height="1287" alt="Open the report. Its front page reads: M.A.N.T.A., Design and Evaluation of an Autonomous Catamaran for Coral Reef Monitoring" loading="lazy"></a>
+<div>
+<p>This is the team’s final report, written by all eight of us. It has the requirements, the calculations, the test method, the parts list and the full set of drawings.</p>
+<p class="get"><a href="../files/manta-final-report.pdf">Open the report</a><a href="../files/manta-final-report.pdf" download>Download the PDF</a></p>
+<p>84 pages, 6.3 MB. Some places to start:</p>
+<ul>
+<li><a href="../files/manta-final-report.pdf#page=10">Page 10: how the Manta-Loc drive works</a></li>
+<li><a href="../files/manta-final-report.pdf#page=24">Page 24: the buoyancy test</a></li>
+<li><a href="../files/manta-final-report.pdf#page=28">Page 28: the flow simulation</a></li>
+<li><a href="../files/manta-final-report.pdf#page=33">Page 33: assembly drawings</a></li>
+<li><a href="../files/manta-final-report.pdf#page=52">Page 52: the hull search</a></li>
+</ul>
+</div>
+</div>
+<p style="margin-top:72px"><a href="turbomap.html">Next project: TurboMap</a></p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p>Callum Flint, Sydney. <a href="mailto:callum.flint@gmail.com">callum.flint@gmail.com</a></p><div><span>© 2026 Callum Flint, Theseus Engineering</span><a href="https://github.com/theseusengineering">github.com/theseusengineering</a></div></div></footer>
+<script src="../motion.js"></script>
+<script src="manta-boat.js"></script>
+</body>
+</html>

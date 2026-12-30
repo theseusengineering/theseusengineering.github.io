@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L.A.R.P, head-tracked projection | Cal’s Workshop</title>
+<meta name="description" content="A projector and three foam boards that make Fusion 360 models look like solid objects by tracking the viewer’s head.">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<style>
+/* this page only */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px}
+.three figure,.same figure{margin:0}
+.three img,.same img,.same video,.talk video{width:100%;border-radius:6px}
+.same img,.shot{border:1px solid var(--rule)}
+.shot{width:380px}
+.pair.same{pointer-events:auto;margin:32px 0}
+.side.foldrow{align-items:center}
+.foldrow+.foldrow{margin-top:48px}
+.foldrow figure img{border-radius:6px}
+.steps{margin-top:24px}
+.steps b{display:block;color:var(--ink);font-size:1.125rem;margin-bottom:4px}
+.steps .loopbox .pause{left:8px;bottom:8px;min-width:0}
+.steps .loopbox video{border:0;border-radius:0}
+.talk video{aspect-ratio:16/9;background:#000}
+.talk video::cue{font-size:1.1rem}
+@media(max-width:1000px){.steps{grid-template-columns:1fr 1fr;gap:8px 24px}}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr);gap:20px}.pair.same{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:420px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="name" href="../index.html">Cal’s Workshop</a>
+<nav aria-label="Main"><a href="../contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav>
+</header>
+<main id="main" class="wrap">
+<div class="head">
+<div>
+<h1>L.A.R.P</h1>
+<p class="full">Live Assistive Reactive Projection</p>
+<p class="lede">A projector and some foam board that make a 3D model look like a solid object sitting on my desk. It tracks my head and redraws the model for where I’m looking from, 60 times a second.</p>
+<p>To anyone sitting anywhere else, it looks broken.</p>
+</div>
+<figure style="margin:0">
+<video src="../files/larp-hero.mp4" poster="../img/larp-hero.webp" width="1000" height="1112" muted loop playsinline data-loop preload="none" aria-label="On the white boards of the stage, a winch drive floats in pieces. The pieces come together into a whole catamaran, the camera moves around it, and it comes apart again."></video>
+<figcaption>Filmed on the stage: the M.A.N.T.A. boat, coming together and apart. The old iPhone in the corner tracks my head.</figcaption>
+</figure>
+</div>
+
+<h2>Why I built it</h2>
+<p>On a screen in Fusion 360, it’s hard to judge how big a part really is. This projects the model onto my desk, where I can line it up with real objects.</p>
+
+<h2>Try it</h2>
+<p>This is my stage with the real M.A.N.T.A. model on it, minus the screws. Move your mouse over it, drag a finger or use the arrow keys, to change the viewpoint. The second picture is what my projector would send to make it work. Turn head tracking off to see it from elsewhere in the room.</p>
+<figure class="demo">
+<div class="screen">
+<canvas id="stage" tabindex="0" role="img" aria-label="Interactive model of the stage: the M.A.N.T.A. catamaran projected onto three boards. Arrow keys move the viewpoint. With head tracking on the boat looks solid; with it off, it stretches across the boards."></canvas>
+<p id="stagenote" class="stagenote" role="status"></p>
+<div class="pair" aria-hidden="true"><i id="view"><span>What you see</span></i><i id="sent"><span>What the projector sends</span></i></div>
+</div>
+<div class="knobs"><label><input type="checkbox" id="track" checked> Head tracking</label><label>Pull it apart <input type="range" id="boom" min="0" max="100" value="0"></label></div>
+<figcaption>The projector’s picture is worked out from where mine really hangs, and your browser uses the same eye-to-board maths as the real stage. The boat is shown at about a third of full size, and a bit smaller pulled apart. The full CAD model is thinned from 1.77 million triangles to about 157,000.</figcaption>
+</figure>
+
+<h2>Voice commands</h2>
+<p>What I say is turned into commands from a fixed list, and a capture of the projected picture is checked to confirm it worked.</p>
+<figure class="talk">
+<video id="talk" controls playsinline preload="none" width="1280" height="720" poster="../img/larp-voice.webp" aria-label="14-second clip with sound and subtitles. I ask for the Manta-Loc on its own and exploded. About five seconds later the boat disappears and the drive is left floating in pieces."><source src="../files/larp-voice.mp4" type="video/mp4"></video>
+<figcaption>14 seconds, with sound. I say: “Go ahead and give me an isolated view of the Manta-Loc sub-assembly and make it exploded, please.” The Manta-Loc is the camera pole drive on M.A.N.T.A. The wait isn’t cut.</figcaption>
+</figure>
+
+<h2>What I use it for</h2>
+<p>When I change a part in Fusion, the stage updates by itself. Over two days of designing the Joy-Con mounts further down this page, Fusion sent 200 versions to it. I can also cut through a model to see inside, and use a trackpad to move it, turn it or pull it apart.</p>
+<div class="pair same">
+<figure><video src="../files/larp-section.mp4" poster="../img/larp-section.webp" width="1120" height="700" muted loop playsinline data-loop preload="none" aria-label="A flat cut moves up through the projected boat, from open hulls showing the parts inside to the finished deck"></video><figcaption>A section cut moving up through the boat.</figcaption></figure>
+<figure><video src="../files/larp-turn.mp4" poster="../img/larp-turn.webp" width="1120" height="700" muted loop playsinline data-loop preload="none" aria-label="The projected boat turns in steps, so the camera sees it from the side, the back and the front"></video><figcaption>Turning it with buttons projected on the floor, just out of shot. The stage spots my finger by its shadow.</figcaption></figure>
+</div>
+<div class="side even foldrow">
+<figure style="margin:0"><video src="../files/larp-bottle.mp4" poster="../img/larp-bottle.webp" width="900" height="800" muted loop playsinline data-loop preload="none" aria-label="My hand reaches into an exploded projected model, then stands a real black water bottle beside a projected wheel"></video></figure>
+<div>
+<p>Reaching into the exploded Manta-Loc, then standing a real water bottle next to it.</p>
+<p>The drive is zoomed in here, so this isn’t its real size. When a model isn’t at true size, the stage prints a red “NOT 1:1” on the floor.</p>
+</div>
+</div>
+<div class="side even foldrow">
+<div>
+<p>There’s also a control page on my laptop. It can show the model at true size, find a part by name, or put the cut at an exact height.</p>
+</div>
+<figure style="margin:0"><img class="shot" src="../img/larp-control-760.webp" width="760" height="1030" alt="Control page with buttons for explode, solid, X-ray and wire styles, true size, a part search and a cut height slider set to 60 mm" loading="lazy"><figcaption>Part of the control page</figcaption></figure>
+</div>
+
+<h2>How it works</h2>
+<figure><img class="paper" style="width:900px" src="../img/larp-room-1400.webp" srcset="../img/larp-room-640.webp 640w, ../img/larp-room-1400.webp 1320w" sizes="(max-width:900px) 100vw, 900px" width="1320" height="1231" alt="Drawing of the desk with the arm swung out, the projector pointing down at the three-sided stage" loading="lazy"><figcaption><b class="b">Blue</b> is the projector’s whole picture. <b class="o">Orange</b> is the part it actually lights up. The rest is sent as black, so only the boards glow.</figcaption></figure>
+<div class="side even foldrow">
+<div>
+<p>Imagine a string from my eye, through a point on the model, and on until it hits the foam board. Light up that spot and the light looks like it’s coming from the model. Doing that for every point draws the whole model.</p>
+<p>When I move, the strings move, so the spots move too.</p>
+</div>
+<figure style="margin:0"><img class="paper" src="../img/larp-layout-1400.webp" srcset="../img/larp-layout-640.webp 640w, ../img/larp-layout-1400.webp 1059w" sizes="(max-width:760px) 100vw, 500px" width="1059" height="800" alt="Line drawing of the stage: a string runs from the eyes through model point X to lit spot S on the wall" loading="lazy"><figcaption>The string runs from the eyes through a model point X to the lit spot S.</figcaption></figure>
+</div>
+<div class="three">
+<figure><img src="../img/larp-view-sent-900.webp" srcset="../img/larp-view-sent-640.webp 640w, ../img/larp-view-sent-900.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="The raw projector picture: a badly stretched boat on a black background" loading="lazy"><figcaption>What the projector sends</figcaption></figure>
+<figure><img src="../img/larp-view-eye-1400.webp" srcset="../img/larp-view-eye-640.webp 640w, ../img/larp-view-eye-1400.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="The same picture seen from my seat: the boat looks solid and correct" loading="lazy"><figcaption>From my seat</figcaption></figure>
+<figure><img src="../img/larp-view-wrong-1400.webp" srcset="../img/larp-view-wrong-640.webp 640w, ../img/larp-view-wrong-1400.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="The same picture seen from another position: the boat is bent and stretched across the boards" loading="lazy"><figcaption>From somewhere else</figcaption></figure>
+</div>
+<p style="margin-top:14px;font-size:1rem;color:var(--soft)">One real projector picture, seen three ways. The two views are calculated from it, not photographed. The boat is at 0.6 scale.</p>
+
+<h2>Finding my head</h2>
+<p>The picture is only right if the software knows where my eyes are.</p>
+<div class="four steps">
+<figure><video src="../files/larp-desk.mp4" poster="../img/larp-desk.webp" width="520" height="520" muted loop playsinline data-loop preload="none" aria-label="A blue part projected flat on a cutting mat changes shape as the camera moves around it, so it looks solid"></video><figcaption><b>Flat on the desk</b>The first test, with a webcam and no walls.</figcaption></figure>
+<figure><img src="../img/larp-j2-webcam-1400.webp" srcset="../img/larp-j2-webcam-640.webp 640w, ../img/larp-j2-webcam-1400.webp 900w" sizes="(max-width:420px) 100vw, (max-width:1000px) 50vw, 256px" width="900" height="900" alt="Three white foam boards forming a corner, with a webcam on top" loading="lazy"><figcaption><b>Three boards, webcam</b>Distance is estimated from how far apart my eyes look, which isn’t accurate.</figcaption></figure>
+<figure><img src="../img/larp-step-iphone-900.webp" srcset="../img/larp-step-iphone-640.webp 640w, ../img/larp-step-iphone-900.webp 900w" sizes="(max-width:420px) 100vw, (max-width:1000px) 50vw, 256px" width="900" height="900" alt="An iPhone mounted in the corner above a projected box" loading="lazy"><figcaption><b>iPhone added</b>An old iPhone with Face ID measures depth. The iPhone app sends my eye position to the laptop 60 times a second. It’s what you can see running in the videos of the stage.</figcaption></figure>
+<figure><img src="../img/larp-step-joycons-900.webp" srcset="../img/larp-step-joycons-640.webp 640w, ../img/larp-step-joycons-900.webp 900w" sizes="(max-width:420px) 100vw, (max-width:1000px) 50vw, 256px" width="900" height="900" alt="The stage from above, with a Joy-Con mounted at the end of each wall" loading="lazy"><figcaption><b>Joy-Cons at the wall ends</b>The iPhone still lost me when I turned my head. This is the newest part and is still being tested.</figcaption></figure>
+</div>
+<p style="margin-top:24px">The right Nintendo Switch Joy-Con has an infrared camera and infrared lights built into the bottom of it. Two of them look for reflective markers on my glasses. A hi-vis vest didn’t show up at all, but reflective sign tape did.</p>
+<p>One camera gives the direction to a marker. Two cameras give its position. The markers sit in a lopsided pattern so the software can tell them apart.</p>
+<div class="three" style="margin-bottom:32px">
+<figure><img src="../img/larp-clip-900.webp" srcset="../img/larp-clip-640.webp 640w, ../img/larp-clip-900.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="Black glasses held up with a white printed clip along the top of the frame" loading="lazy"><figcaption>Test fit of the printed clip, no markers yet</figcaption></figure>
+<figure><img src="../img/larp-markers-900.webp" srcset="../img/larp-markers-640.webp 640w, ../img/larp-markers-900.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="CAD model of the glasses with four faceted markers on the clip, one raised on a mast and one on a short post" loading="lazy"><figcaption>The four markers in Fusion</figcaption></figure>
+<figure><img class="paper" src="../img/larp-tape-900.webp" srcset="../img/larp-tape-640.webp 640w, ../img/larp-tape-900.webp 900w" sizes="(max-width:760px) 100vw, 342px" width="900" height="900" alt="Chart of measured tape brightness: 100% square-on, 54% at 20 degrees, 14% at 40 degrees and nothing at 60 degrees" loading="lazy"><figcaption>The tape dims quickly as it turns away, so each marker has six faces</figcaption></figure>
+</div>
+<figure><img class="paper" src="../img/larp-scene-1400.webp" srcset="../img/larp-scene-640.webp 640w, ../img/larp-scene-1400.webp 1400w" sizes="(max-width:1120px) 100vw, 1072px" width="1400" height="767" alt="Diagram looking back at the chair: blue light from the left Joy-Con and red from the right meet at the glasses, with what each camera sees shown above" loading="lazy"><figcaption>Looking back at my chair from the stage, which is why left and right are swapped. The two black pictures are what each Joy-Con really saw. I drew the glasses in.</figcaption></figure>
+<p>Both controllers have to send at once. Over my Mac’s Bluetooth, one sent 236 reports in five seconds and the other sent 12. Custom firmware on a Pico W, a small microcontroller board, now gets about 89 a second from each.</p>
+
+<h2>A boom arm for the projector</h2>
+<p>The projector has to hang above and behind my head, and it needs to return to the same position every time. I made an aluminium arm that swings out from the wall.</p>
+<div class="pair same">
+<figure><img src="../img/larp-arm-1000.webp" srcset="../img/larp-arm-640.webp 640w, ../img/larp-arm-1000.webp 1000w" sizes="(max-width:760px) 100vw, 524px" width="800" height="927" style="aspect-ratio:800/927;object-fit:cover" alt="The projector hanging from the end of the aluminium arm, just below the ceiling" loading="lazy"><figcaption>The projector on the end of the arm</figcaption></figure>
+<figure><img class="paper" src="../img/larp-mount-1400.webp" srcset="../img/larp-mount-640.webp 640w, ../img/larp-mount-1400.webp 800w" sizes="(max-width:760px) 100vw, 524px" width="800" height="927" alt="Exploded drawing of the wall mount: ceiling block, hinge bolt, cap, hinge, arm, latch, anchors and wall bracket" loading="lazy"><figcaption>The wall mount at the other end, pulled apart</figcaption></figure>
+</div>
+<div class="side even foldrow">
+<figure style="margin:0"><img src="../img/larp-latch-1100.webp" srcset="../img/larp-latch-640.webp 640w, ../img/larp-latch-1100.webp 1100w" sizes="(max-width:760px) 100vw, 512px" width="1100" height="736" alt="The printed wall bracket with a steel latch closed across it and the square aluminium arm coming out of the hinge" loading="lazy"></figure>
+<div>
+<p>A latch pulls the arm hard against a stop, so it always lands in the same place. A block on the ceiling catches it if the hinge ever breaks.</p>
+</div>
+</div>
+
+<h2>Fold your own</h2>
+<div class="side even foldrow">
+<figure class="demo" style="margin:0">
+<div id="fold" class="fold" role="img" aria-label="The printed sheet folding into a corner. Once folded, the picture of the boat looks like it is standing up."><i style="background-image:url(../img/fold-floor.webp);width:499px;height:557px"></i><i style="background-image:url(../img/fold-left.webp);width:493px;height:557px"></i><i style="background-image:url(../img/fold-back.webp);width:499px;height:493px"></i></div>
+<div class="knobs"><label>Fold <input type="range" id="foldrange" min="0" max="100" value="0"></label></div>
+</figure>
+<div>
+<p>The same method works on paper. This sheet has the boat drawn for one viewpoint, so it only looks right from there.</p>
+<p>Print it, fold it into a corner and look through your phone camera from about 28 cm away. A camera works better than your eyes, because your two eyes see it from two different places.</p>
+<p><a href="../files/fold-your-own-stage-A4.pdf">Print the stage (PDF, one A4 page)</a></p>
+</div>
+</div>
+
+<h2>Numbers</h2>
+<table class="num">
+<tr><th scope="row">Stage</th><td>499 × 557 mm floor, 493 mm walls</td></tr>
+<tr><th scope="row">Picture</th><td>1920 × 1080, 60 a second</td></tr>
+<tr><th scope="row">Biggest model</th><td>M.A.N.T.A., 513 parts and 1.77 million triangles</td></tr>
+<tr><th scope="row">Calibration</th><td>37 known points on the boards, about 2.5 pixels of error (rms)</td></tr>
+<tr><th scope="row">Limits</th><td>One viewer at a time. Both eyes get the same picture. Hands and heads block the light.</td></tr>
+<tr><th scope="row">Hardware</th><td>1080p projector, foam board, iPhone, webcam, two Joy-Cons, Pico W, Magic Trackpad, MacBook, aluminium boom arm</td></tr>
+<tr><th scope="row">Other people’s work</th><td>ARKit, MediaPipe and BTstack, and the research into how Joy-Cons talk</td></tr>
+</table>
+<p style="margin-top:24px">To build one, start with the <a href="../files/larp-engineering-overview.pdf">engineering overview (PDF, 31 pages, 4.2 MB)</a>. It has the maths, drawings, measurements and what still doesn’t work. <a href="../files/LARP_v4_How_It_Works.pdf">How it works (PDF, 5 pages, 2.7 MB)</a> is the short version. Both are from December 2026.</p>
+
+<section class="licence" aria-label="Licence">
+<p>© 2026 Callum Flint. All rights reserved. You can read this and share it unchanged for personal, non-commercial use. Anything else, including commercial use of the text, figures, or designs, needs my written permission.</p>
+</section>
+<p style="margin-top:72px"><a href="manta.html">Next project: M.A.N.T.A.</a></p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p>Callum Flint, Sydney. <a href="mailto:callum.flint@gmail.com">callum.flint@gmail.com</a></p><div><span>© 2026 Callum Flint, Theseus Engineering</span><a href="https://github.com/theseusengineering">github.com/theseusengineering</a></div></div></footer>
+<script>
+/* subtitles for the voice clip, added here because a separate subtitle file can't load when the page is opened from disk */
+(()=>{const t=document.getElementById("talk").addTextTrack("captions","English","en-AU");t.mode="showing";
+for(const[a,b,s]of[[.6,2.5,"Go ahead and give me an isolated view"],[2.5,4.7,"of the Manta-Loc sub-assembly"],[4.7,6.6,"and make it exploded, please."],[12.1,13.6,"All right, great."]])t.addCue(new VTTCue(a,b,s))})();
+</script>
+<script src="../motion.js"></script>
+<script src="stage.js"></script>
+<script src="fold.js"></script>
+</body>
+</html>

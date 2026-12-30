@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standalone FLX4, a DJ controller without the laptop | Cal’s Workshop</title>
+<meta name="description" content="A Pioneer DDJ-FLX4 DJ controller that runs from an iPad alone, with an adapted version of Mixxx and a folding 3D-printed mount, by Callum Flint.">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<style>
+/* this page only */
+#mount{position:relative;height:min(600px,58vw);background:#2a2e33;border-radius:6px;overflow:hidden}
+#mount canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;cursor:grab}
+#mount canvas:active{cursor:grabbing}#mount canvas:focus-visible{outline-offset:-3px}
+#mount img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#mount.live canvas{opacity:1}#mount.live img{display:none}
+#mountsteps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:14px 0 0;padding:0;list-style:none;max-width:none}
+#mountsteps button{width:100%;min-height:44px;height:100%;font:inherit;font-size:1rem;line-height:1.25;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;background:#15181b;color:var(--ink);cursor:pointer}
+#mountsteps button:hover{border-color:var(--ink)}
+#mountsteps [aria-current=step]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.mountbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:12px 0}
+.mountbar .pause{min-height:44px}.mountbar input{flex:1 1 240px;min-width:0;min-height:44px;margin:0;accent-color:var(--blue)}
+#mountnote{min-height:4.8em;margin:0}
+.set{margin:0}.set div{display:grid;grid-template-columns:8.5rem 1fr;gap:16px;align-items:center;font-size:1rem;line-height:1.3;border-top:1px solid var(--rule);padding:6px 0}
+.set svg{display:block;width:100%;height:22px;overflow:visible}.set .fade svg{height:64px}
+.set path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke}.set .d1{stroke:#3d8fe8}.set .d2{stroke:#e07a2a}
+.set .ends{padding:4px 0 0}.set .ends p{display:flex;justify-content:space-between;margin:0;color:var(--soft);max-width:none}
+.two{display:grid;gap:20px}.two figure{margin:0}.two video{border:0}
+.callouts{display:grid;grid-template-columns:minmax(0,730px) 1fr;margin:24px 0}.callouts img{width:100%;border-radius:6px}
+.callouts ol{position:relative;margin:0;padding:0;list-style:none}.callouts li{position:absolute;top:var(--y);left:-8px;right:0;padding-left:64px;font-size:1rem;line-height:1.35;transform:translateY(-.68em)}
+.callouts li:before{content:"";position:absolute;left:-64px;top:.66em;width:116px;border-top:2px solid var(--ink)}.callouts li:after{content:"";position:absolute;left:-70px;top:calc(.66em - 4px);width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.callouts .pic{position:relative}.callouts .pic i{display:none;position:absolute;right:3%;top:var(--y);transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 1rem/27px Overpass,Arial,sans-serif;text-align:center}
+.stack th[scope=row]{width:8rem}.stack thead td,.stack thead th{border:0;padding-bottom:6px}
+#deck{position:relative;height:clamp(300px,50vh,min(460px,46vw));background:#2a2e33;border-radius:6px;overflow:hidden}
+#deck canvas,#deck img{position:absolute;inset:0;width:100%;height:100%}#deck canvas{opacity:0}#deck img{object-fit:contain}#deck.live canvas{opacity:1}#deck.live img{display:none}
+#setnow{position:absolute;left:16px;top:12px;margin:0;font-size:1.125rem;font-weight:600}#setclock{font-variant-numeric:tabular-nums;font-size:1rem;color:var(--soft);min-width:7.5rem}
+#setfast[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+#strip{position:relative;cursor:pointer}#strip .now{position:absolute;top:0;bottom:36px;width:2px;margin-left:-1px;background:var(--ink);left:calc(8.5rem + 16px + (100% - 8.5rem - 16px)*var(--p,0));pointer-events:none}
+.faults{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;margin-bottom:24px}.faults p{margin-bottom:12px}.faults button{min-height:44px}
+.head{grid-template-rows:auto 1fr;row-gap:0}.head .two{grid-area:1/2/3/3}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.three img{width:100%;height:auto;border-radius:6px}.three b{color:var(--ink)}
+.shot img{border-radius:6px}
+@media(max-width:1000px){
+ .callouts{grid-template-columns:1fr}.callouts ol{list-style:decimal;padding:12px 0 0 1.4em}.callouts li{position:static;transform:none;padding:0 0 6px}.callouts li:before,.callouts li:after{display:none}.callouts .pic i{display:block}
+}
+@media(max-width:760px){
+ #mountsteps{grid-template-columns:repeat(4,1fr)}#mountsteps li:last-child{grid-column:span 2}.mountbar input{order:-1;flex-basis:100%}
+ .stack thead{display:none}.stack tr,.stack th,.stack td{display:block}.stack th[scope=row]{width:auto;padding-bottom:0}.stack td{border:0;padding:4px 0}.stack tr td:last-child{padding-bottom:14px}.stack td:before{content:attr(data-l)": ";color:var(--soft)}.side + p{margin-top:24px}
+ .head{grid-template-rows:auto}.head .two{grid-area:auto}.facts{margin-top:4px}.faults{grid-template-columns:1fr}
+ #deck{height:54vw}#strip div>span:first-child{position:relative;z-index:1;background:var(--bg);justify-self:start;padding-right:6px}#strip .now{left:calc(100%*var(--p,0))}#setnow{font-size:1rem;left:10px;top:8px}
+#mountnote{min-height:8em}
+ .three{grid-template-columns:1fr;gap:0}.three figure{margin:12px 0}
+ .set div{grid-template-columns:1fr;gap:2px}.set .ends span:empty{display:none}
+}
+@media(max-width:360px){#mountsteps{grid-template-columns:repeat(3,1fr)}#mountsteps li:last-child{grid-column:span 3}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="name" href="../index.html">Cal’s Workshop</a>
+<nav aria-label="Main"><a href="../contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav>
+</header>
+<main id="main" class="wrap">
+<div class="head">
+<div>
+<h1>Standalone FLX4</h1>
+<p class="full">A DJ controller that runs from an iPad, with no laptop</p>
+<p class="lede">The Pioneer DDJ-FLX4 is a DJ controller: the knobs, wheels and pads, but not the software. That usually runs on a laptop. Mine runs on an iPad, held on by a folding mount I designed and 3D printed.</p>
+<p>I wanted to mix anywhere, without carrying a laptop or paying for a subscription app. So I adapted Mixxx, a free, open-source DJ program for desktop computers, to run on my iPad. It can split a song into vocals, drums, bass and instruments on the iPad itself. I tested it by replaying a 12-minute set and comparing it with the program made for this controller.</p>
+</div>
+<div class="two">
+<figure class="shot">
+<img src="../img/flx4-car-1000.webp" srcset="../img/flx4-car-640.webp 640w, ../img/flx4-car-1000.webp 1000w" sizes="(max-width:760px) 100vw, 560px" width="1000" height="625" alt="Two hands on the knobs of a DJ controller across a passenger’s lap in a car, with an iPad held up by a black printed mount" fetchpriority="high">
+<figcaption>Mixing from the passenger seat. You can see the back of the mount, with the USB hub in its holder below the iPad.</figcaption>
+</figure>
+<figure><video src="../files/flx4-use.mp4" poster="../img/flx4-use.jpg" width="1060" height="848" muted loop playsinline data-loop preload="metadata" aria-label="A hand turns a knob on the controller, with the iPad running the DJ software behind it and coloured pads to the right"></video><figcaption>The rig on my desk, with the coloured pads I use for song parts.</figcaption></figure>
+</div>
+<dl class="facts">
+<dt>Status</dt><dd>Finished and in use</dd>
+<dt>Made</dt><dd>November to December 2026</dd>
+<dt>Hardware</dt><dd>DDJ-FLX4, iPad Air 11-inch (M3), USB hub, power bank, Akai LPD8 pad controller</dd>
+<dt>Tools</dt><dd>C++, JavaScript, Core ML, Fusion 360, 3D printing</dd>
+</dl>
+</div>
+
+<h2>Build it: from the print bed to the full rig</h2>
+<p>These are the files I printed. Press Play or drag the slider to put the mount together and load the iPad. Drag the picture to turn it.</p>
+<figure class="demo" style="margin-top:20px">
+<div id="mount">
+<canvas tabindex="0" role="img" aria-label="3D model of the printed iPad mount on the controller. Arrow keys turn it. The slider and step buttons below assemble it."></canvas>
+<img src="../img/flx4-mount-1072.webp" srcset="../img/flx4-mount-1072.webp 1072w, ../img/flx4-mount-1608.webp 1608w" sizes="(max-width:1120px) 100vw, 1072px" width="1072" height="600" alt="">
+</div>
+<ol id="mountsteps" aria-label="Steps">
+<li><button type="button" data-note="Seven printed parts, in the positions I laid them out for one print bed. The clamp stands on its end. Every overhang is steep enough to print with no support material.">Off the printer</button></li>
+<li><button type="button" data-note="The arms swing on ordinary rivet nuts used as hinge barrels, with a bolt behind each one to set how stiff it is. Folded, both arms lie flat along the ledge.">Put together</button></li>
+<li><button type="button" data-note="The clamp grips the back edge of the controller through 2.5 mm foam. Nothing touches a table, so the whole rig can sit on my lap.">Clamped on</button></li>
+<li><button type="button" data-note="The left arm goes up. The right arm stays down but folds outwards, because a folded hook would stand in the iPad’s way.">Arms open</button></li>
+<li><button type="button" data-note="The iPad slides under the left hook and stops short of the middle. That leaves room for the right arm to swing up past it.">iPad in</button></li>
+<li><button type="button" data-note="The right arm comes up and the iPad slides back to the middle. Both hooks now reach 6 mm down over the glass, clear of the volume buttons.">Locked in</button></li>
+<li><button type="button" data-note="Two more printed mounts push onto the ends. The right one holds the pads I use for song parts. It was too long for my printer, so it’s two halves joined with glued dowels. The left one holds the power bank. Shown in black, as printed.">Full rig</button></li>
+</ol>
+<div class="mountbar"><button type="button" class="pause" id="mountplay">Play</button><input type="range" id="mountrange" min="0" max="6" step="0.005" value="6" aria-label="Assembly, from print bed to full rig"><button type="button" class="pause" id="mountback">See the other side</button></div>
+<p id="mountnote" role="status"></p>
+<figcaption>All the mounts are my own CAD, in the positions they were designed in. Colours tell the parts apart until the last step. The controller, pad controller and iPad are models built from the makers’ drawings and photos. The iPad screen is a photo of mine. Foam, screws, USB hub and cables are left out.</figcaption>
+</figure>
+
+<h2>Three designs to get rid of the table</h2>
+<p>The controller’s back edge is the only place to clamp to, with sockets behind it and knobs starting 4 mm in front. The iPad has to stand there at 60° without a table to rest on.</p>
+<div class="three">
+<figure><img src="../img/flx4-design-legs-900.webp" srcset="../img/flx4-design-legs-640.webp 640w, ../img/flx4-design-legs-900.webp 900w" sizes="(max-width:760px) 100vw, 341px" width="900" height="600" alt="Side view in CAD: the controller on the left, the iPad leaning on a clamp behind it, and an aluminium leg down to the table" loading="lazy"><figcaption><b>Early:</b> aluminium legs, seen from the side. They need a table behind the controller.</figcaption></figure>
+<figure><img src="../img/flx4-design-m-900.webp" srcset="../img/flx4-design-m-640.webp 640w, ../img/flx4-design-m-900.webp 900w" sizes="(max-width:760px) 100vw, 341px" width="900" height="600" alt="CAD view square on to the iPad: four grey arms zigzag into an M across its lower half" loading="lazy"><figcaption><b>Then:</b> four aluminium arms that unfold into an M behind the iPad. No table, but every arm had to be machined.</figcaption></figure>
+<figure><img src="../img/flx4-design-v-900.webp" srcset="../img/flx4-design-v-640.webp 640w, ../img/flx4-design-v-900.webp 900w" sizes="(max-width:760px) 100vw, 341px" width="900" height="600" alt="The final mount at the same angle and scale: two arms open into a V behind a see-through iPad and hook over its top edge" loading="lazy"><figcaption><b>Final:</b> two printed arms that open into a V and fold flat. No machining.</figcaption></figure>
+</div>
+<div class="side even">
+<div>
+<h3 style="margin-top:0">Problems along the way</h3>
+<p>The hooks first landed on the iPad’s volume buttons, so I moved them inwards.</p>
+<p>A folded arm got in the way of the iPad, so I checked the loading order in CAD as well as the final position.</p>
+<p>My own overhang check said the clamp would print without support. The slicer, the program that prepares the print, disagreed. I redesigned those faces until it added none.</p>
+<p>Drawings: <a href="../img/flx4-exploded-front-1834.webp">front</a>, <a href="../img/flx4-exploded-rear-1185.webp">back</a>, and the <a href="../files/flx4-m-mount-guide.pdf">build guide I wrote for the M (PDF, 8 pages, 3.8 MB)</a>.</p>
+</div>
+<figure style="margin:0"><a href="../img/flx4-exploded-front-1834.webp"><img class="paper" src="../img/flx4-exploded-front-1834.webp" srcset="../img/flx4-exploded-front-900.webp 900w, ../img/flx4-exploded-front-1834.webp 1834w" sizes="(max-width:760px) 100vw, 524px" width="1834" height="1002" alt="Labelled exploded drawing of the final mount from the front: clamp, lip plate, two arms, two smaller hooked arms and every fastener" loading="lazy"></a><figcaption>My assembly drawing. The hinges are rivet nuts, left uncrushed so the arms turn on them. Select it to see it full size.</figcaption></figure>
+</div>
+
+<h2>Getting a desktop DJ program onto an iPad</h2>
+<p>I started from the newest Mixxx code and earlier community work on getting it to build for iPads. It opened, but the parts you need to DJ didn’t work yet. I laid the screen out like rekordbox, the program made for this controller.</p>
+<figure class="callouts">
+<div class="pic"><img src="../img/flx4-screen-750.webp" srcset="../img/flx4-screen-640.webp 640w, ../img/flx4-screen-750.webp 750w" sizes="(max-width:760px) 100vw, 730px" width="750" height="510" alt="The iPad screen between the mount’s two hooks: two scrolling waveforms, two decks and a track list" loading="lazy"><i style="--y:29%" aria-hidden="true">1</i><i style="--y:43%" aria-hidden="true">2</i><i style="--y:57%" aria-hidden="true">3</i><i style="--y:79%" aria-hidden="true">4</i></div>
+<ol>
+<li style="--y:29%">Both songs, scrolling</li>
+<li style="--y:43%">Verse, chorus and drop, colour coded</li>
+<li style="--y:57%">Decks and mixer. The left deck is splitting its song into parts while the right one plays</li>
+<li style="--y:79%">Songs read straight from my rekordbox USB sticks</li>
+</ol>
+</figure>
+<p>Then I worked through the controller’s manual one control at a time. Of the 60 functions on my checklist, 54 match rekordbox, five are close and one isn’t done.</p>
+<h3>What was broken, and what fixed it</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><td></td><th scope="col">Before</th><th scope="col">Cause and fix</th><th scope="col">Now</th></tr></thead>
+<tr><th scope="row">Headphones</th><td data-l="Before">Silent</td><td data-l="Cause and fix">The controller has four sound channels, two for the speakers and two for the headphones. The audio library always reported two on an iPad, so I patched it to ask for the real number.</td><td data-l="Now">All four work, so I can preview the next song</td></tr>
+<tr><th scope="row">Waveforms</th><td data-l="Before">Blank</td><td data-l="Cause and fix">Desktop graphics code was drawing into a space zero pixels wide. It needed iPad versions of the shaders and an explicit size.</td><td data-l="Now">Both scroll on the iPad</td></tr>
+<tr><th scope="row">Pads</th><td data-l="Before">About 45 to 50 ms late</td><td data-l="Cause and fix">The sound buffer was large and the sound was converted between two sample rates. I cut the buffer from 1,024 samples to 256 and removed the conversion.</td><td data-l="Now">A shorter delay. I haven’t measured the new figure</td></tr>
+</table>
+</div>
+
+<h2>Splitting songs on the iPad</h2>
+<div class="side even">
+<div>
+<p>One tap separates a song into vocals, instruments, bass and drums, so I can drop the vocals out of one track and mix them over another. It runs on the iPad’s own graphics chip, with no internet.</p>
+<p>The small controller on the right is an Akai LPD8. Each colour is one part of the song, with one pad for each deck. A pad turns its part on or off. Knobs fade the vocals, instruments and drums.</p>
+<p>The song keeps playing while it’s being split. Swapping to the split version used to leave a 93 ms hole in the music. Now the new file is opened and lined up while the old one plays, and the gap is 10.7 ms. I measured both in the iPad simulator on my Mac.</p>
+<p>The separation uses two published models, which I didn’t train: HTDemucs for speed and SCNet XL for quality, converted to run on Apple hardware.</p>
+</div>
+<figure class="shot" style="margin:0"><img src="../img/flx4-stems-1080.webp" srcset="../img/flx4-stems-640.webp 640w, ../img/flx4-stems-1080.webp 1080w" sizes="(max-width:760px) 100vw, 524px" width="1080" height="800" alt="The LPD8 beside the controller’s right jog wheel, with pads outlined in green, red, purple and blue" loading="lazy"><figcaption>Green is vocals, red is instruments, purple is bass and blue is drums.</figcaption></figure>
+</div>
+
+<h2>I replayed a real DJ set to find what was wrong</h2>
+<p>To compare my version with rekordbox, I recorded a 12-minute mix in rekordbox, replayed every button, knob and fader move into my version in the iPad simulator, and compared the two. In the last full replay it stayed within 0.7 seconds of rekordbox for the first five minutes, and within 3 seconds to the end.</p>
+<p>This is that recording. Press Play to watch the controller being played, or select anywhere on the timeline.</p>
+<figure>
+<div id="deck">
+<canvas role="img" aria-label="3D model of the controller. Its knobs, faders and wheels move and its buttons light up as they did in my recorded set."></canvas>
+<img src="../img/flx4-deck-1072.webp" srcset="../img/flx4-deck-640.webp 640w, ../img/flx4-deck-1072.webp 1072w" sizes="(max-width:1120px) 100vw, 1072px" width="1072" height="560" alt="" loading="lazy">
+<p id="setnow" aria-hidden="true"></p>
+</div>
+<div class="mountbar"><button type="button" class="pause" id="setplay">Play</button><button type="button" class="pause" id="setfast" aria-pressed="false">4× speed</button><input type="range" id="settime" min="0" max="742" step="0.5" value="105" aria-label="Time in the recorded set"><span id="setclock"></span></div>
+<div class="set" id="strip" role="img" aria-label="Timeline of a 12.4 minute recorded DJ mix. Seven rows of ticks show 140 button presses, and two lines show the volume faders crossing as one song hands over to the next.">
+<!-- made by tools/build_flx4_assets.py -->
+<div class="fade"><span>Volume faders</span><svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M0 2.3L121.7 2.3L121.7 2.3L121.7 3.4L121.8 3.4L121.8 4.3L121.8 4.3L121.8 5.1L121.8 5.1L121.8 6.0L121.8 6.0L121.8 7.1L121.8 7.1L121.8 8.2L121.8 8.2L121.8 9.4L121.8 9.4L121.8 10.5L121.8 10.5L121.8 11.9L121.8 11.9L121.8 13.1L121.8 13.1L121.8 14.5L121.8 14.5L121.8 15.9L121.8 15.9L121.8 17.0L121.8 17.0L121.8 18.4L121.8 18.4L121.8 19.9L121.8 19.9L121.8 21.0L121.8 21.0L121.8 22.4L121.8 22.4L121.8 23.5L121.8 23.5L121.8 25.0L121.9 25.0L121.9 26.4L121.9 26.4L121.9 27.8L121.9 27.8L121.9 29.2L121.9 29.2L121.9 30.6L121.9 30.6L121.9 32.3L121.9 32.3L121.9 33.7L121.9 33.7L121.9 34.9L121.9 34.9L121.9 36.3L121.9 36.3L121.9 37.4L235.2 37.4L235.2 38.0L235.2 38.0L235.2 37.1L235.2 37.1L235.2 36.3L235.2 36.3L235.2 35.4L235.2 35.4L235.2 34.6L235.2 34.6L235.2 33.7L235.2 33.7L235.2 32.9L235.3 32.9L235.3 32.0L235.3 32.0L235.3 31.2L235.3 31.2L235.3 30.3L235.3 30.3L235.3 29.5L235.3 29.5L235.3 28.6L235.3 28.6L235.3 27.8L235.3 27.8L235.3 26.9L235.3 26.9L235.3 26.1L235.4 26.1L235.4 25.0L235.4 25.0L235.4 24.1L235.4 24.1L235.4 23.3L235.4 23.3L235.4 22.1L235.4 22.1L235.4 21.3L235.4 21.3L235.4 20.4L235.4 20.4L235.4 19.6L235.5 19.6L235.5 18.7L235.5 18.7L235.5 17.9L235.5 17.9L235.5 17.0L235.5 17.0L235.5 16.2L235.5 16.2L235.5 15.3L235.6 15.3L235.6 14.5L235.6 14.5L235.6 13.6L235.6 13.6L235.6 12.8L235.7 12.8L235.7 11.9L235.7 11.9L235.7 11.1L235.7 11.1L235.7 10.2L235.7 10.2L235.7 9.4L235.8 9.4L235.8 8.5L235.8 8.5L235.8 7.7L235.9 7.7L235.9 6.8L235.9 6.8L235.9 6.0L235.9 6.0L235.9 5.1L236 5.1L236 4.3L236 4.3L236 3.4L236 3.4L236 2.6L467.6 2.6L467.6 2.3L467.6 2.3L467.6 3.1L467.6 3.1L467.6 4.6L467.6 4.6L467.6 5.4L467.6 5.4L467.6 6.5L467.6 6.5L467.6 7.7L467.6 7.7L467.6 8.8L467.6 8.8L467.6 10.2L467.6 10.2L467.6 11.9L467.6 11.9L467.6 13.9L467.6 13.9L467.6 16.2L467.6 16.2L467.6 19.0L467.6 19.0L467.6 21.8L467.6 21.8L467.6 25.2L467.6 25.2L467.6 28.6L467.7 28.6L467.7 31.8L467.7 31.8L467.7 34.9L467.7 34.9L467.7 36.9L467.7 36.9L467.7 38.0L529.1 38.0L529.1 38.0L529.2 38.0L529.2 37.1L529.3 37.1L529.3 36.3L529.4 36.3L529.4 35.4L529.5 35.4L529.5 34.6L529.5 34.6L529.5 33.7L529.5 33.7L529.5 32.9L529.5 32.9L529.5 32.0L529.6 32.0L529.6 31.2L529.6 31.2L529.6 30.3L529.6 30.3L529.6 29.5L529.9 29.5L529.9 28.6L530 28.6L530 27.8L530 27.8L530 26.9L530.3 26.9L530.3 26.1L530.7 26.1L530.7 25.2L530.8 25.2L530.8 24.4L530.9 24.4L530.9 23.5L531.8 23.5L531.8 22.7L531.9 22.7L531.9 21.8L532 21.8L532 21.0L532.1 21.0L532.1 20.1L533.9 20.1L533.9 19.6L534.5 19.6L534.5 18.7L534.6 18.7L534.6 17.9L535 17.9L535 17.0L535.8 17.0L535.8 16.2L536 16.2L536 15.3L536.1 15.3L536.1 14.5L537.6 14.5L537.6 13.6L538.2 13.6L538.2 12.8L538.7 12.8L538.7 11.9L538.8 11.9L538.8 11.1L539.8 11.1L539.8 10.2L540.7 10.2L540.7 9.4L540.9 9.4L540.9 8.5L541.6 8.5L541.6 7.7L544 7.7L544 7.4L544 7.4L544 6.5L544.1 6.5L544.1 5.7L544.4 5.7L544.4 4.8L545.1 4.8L545.1 4.0L545.2 4.0L545.2 3.1L546.5 3.1L546.5 2.9L548.5 2.9L548.5 2.3L699.2 2.3L699.2 2.3L699.2 2.3L699.2 3.1L699.2 3.1L699.2 4.6L699.2 4.6L699.2 6.5L699.2 6.5L699.2 9.1L699.2 9.1L699.2 12.2L699.2 12.2L699.2 15.9L699.2 15.9L699.2 20.1L699.2 20.1L699.2 24.4L699.2 24.4L699.2 28.9L699.2 28.9L699.2 32.9L699.2 32.9L699.2 36.0L699.3 36.0L699.3 38.0L700.6 38.0L700.6 38.0L700.6 38.0L700.6 37.1L700.6 37.1L700.6 36.3L700.6 36.3L700.6 35.2L700.6 35.2L700.6 33.7L700.6 33.7L700.6 32.0L700.6 32.0L700.6 30.1L700.6 30.1L700.6 27.8L700.6 27.8L700.6 25.2L700.6 25.2L700.6 22.4L700.6 22.4L700.6 19.6L700.7 19.6L700.7 17.0L700.7 17.0L700.7 14.2L700.7 14.2L700.7 11.1L700.7 11.1L700.7 8.2L700.7 8.2L700.7 5.1L700.7 5.1L700.7 2.9L700.7 2.9L700.7 2.0L810.9 2.0L810.9 3.1L810.9 3.1L810.9 4.8L810.9 4.8L810.9 7.7L810.9 7.7L810.9 11.6L810.9 11.6L810.9 16.7L810.9 16.7L810.9 22.4L810.9 22.4L810.9 28.4L810.9 28.4L810.9 33.2L811 33.2L811 36.6L811 36.6L811 38.0L905.1 38.0L905.1 38.0L905.3 38.0L905.3 37.1L905.4 37.1L905.4 36.3L905.5 36.3L905.5 35.4L905.5 35.4L905.5 34.6L905.6 34.6L905.6 33.7L905.7 33.7L905.7 32.9L905.8 32.9L905.8 32.0L905.9 32.0L905.9 31.2L905.9 31.2L905.9 30.3L906 30.3L906 29.5L906 29.5L906 28.6L906.1 28.6L906.1 27.8L906.8 27.8L906.8 26.9L906.9 26.9L906.9 26.1L906.9 26.1L906.9 25.2L907.1 25.2L907.1 24.4L907.2 24.4L907.2 23.5L907.8 23.5L907.8 22.7L907.9 22.7L907.9 21.8L908 21.8L908 21.0L908.2 21.0L908.2 20.1L908.3 20.1L908.3 19.3L908.4 19.3L908.4 18.4L908.5 18.4L908.5 17.6L908.9 17.6L908.9 16.7L909.1 16.7L909.1 15.9L909.7 15.9L909.7 15.0L910 15.0L910 14.2L910.1 14.2L910.1 13.3L910.4 13.3L910.4 12.5L910.8 12.5L910.8 11.6L911.1 11.6L911.1 10.8L911.6 10.8L911.6 9.9L912.7 9.9L912.7 9.1L912.9 9.1L912.9 8.2L913.3 8.2L913.3 7.4L913.9 7.4L913.9 6.5L914 6.5L914 5.7L914.9 5.7L914.9 4.8L915.7 4.8L915.7 4.0L915.8 4.0L915.8 3.1L917.1 3.1L917.1 2.6L1000 2.6"/><path class="d2" d="M0 38.0L59.5 38.0L59.8 38.0L59.8 37.1L60 37.1L60 36.3L60.6 36.3L60.6 35.4L61.1 35.4L61.1 34.6L63.1 34.6L63.1 34.0L63.5 34.0L63.5 33.2L63.8 33.2L63.8 32.3L65.3 32.3L65.3 31.8L65.5 31.8L65.5 30.9L75.2 30.9L75.2 30.6L75.3 30.6L75.3 29.8L75.3 29.8L75.3 28.9L75.4 28.9L75.4 28.1L76.6 28.1L76.6 27.2L76.7 27.2L76.7 26.4L77.6 26.4L77.6 25.5L80.4 25.5L80.4 25.0L80.4 25.0L80.4 24.1L80.5 24.1L80.5 23.3L80.5 23.3L80.5 22.4L80.5 22.4L80.5 21.6L80.6 21.6L80.6 20.7L80.7 20.7L80.7 19.9L81.3 19.9L81.3 19.0L81.6 19.0L81.6 18.2L82.2 18.2L82.2 17.3L82.9 17.3L82.9 16.5L84.2 16.5L84.2 15.9L84.5 15.9L84.5 15.0L87.3 15.0L87.3 15.0L87.4 15.0L87.4 14.2L87.4 14.2L87.4 13.3L88 13.3L88 12.5L88.6 12.5L88.6 11.6L88.7 11.6L88.7 10.8L89.2 10.8L89.2 9.9L89.5 9.9L89.5 9.1L91.8 9.1L91.8 8.5L91.9 8.5L91.9 7.7L93.3 7.7L93.3 6.8L93.4 6.8L93.4 6.0L94.2 6.0L94.2 5.1L94.5 5.1L94.5 4.3L95 4.3L95 3.4L95.4 3.4L95.4 2.6L285.3 2.6L285.3 2.0L285.3 2.0L285.3 2.9L285.3 2.9L285.3 4.0L285.3 4.0L285.3 5.4L285.3 5.4L285.3 7.1L285.3 7.1L285.3 9.7L285.3 9.7L285.3 13.1L285.3 13.1L285.3 17.0L285.3 17.0L285.3 21.8L285.3 21.8L285.3 27.5L285.3 27.5L285.3 32.3L285.3 32.3L285.3 36.0L285.3 36.0L285.3 38.0L425.4 38.0L425.4 38.0L425.4 38.0L425.4 37.1L425.4 37.1L425.4 36.3L425.4 36.3L425.4 35.4L425.5 35.4L425.5 34.6L425.5 34.6L425.5 33.7L425.6 33.7L425.6 32.9L425.7 32.9L425.7 32.0L425.7 32.0L425.7 31.2L425.8 31.2L425.8 30.3L425.8 30.3L425.8 29.5L425.9 29.5L425.9 28.6L426 28.6L426 27.8L426.1 27.8L426.1 26.9L426.3 26.9L426.3 26.1L426.4 26.1L426.4 25.2L426.7 25.2L426.7 24.4L426.8 24.4L426.8 23.5L427.9 23.5L427.9 22.7L430.2 22.7L430.2 22.1L430.3 22.1L430.3 21.3L430.4 21.3L430.4 20.4L430.9 20.4L430.9 19.6L431.5 19.6L431.5 18.7L432.4 18.7L432.4 17.9L432.7 17.9L432.7 17.0L432.9 17.0L432.9 16.2L433.1 16.2L433.1 15.3L433.5 15.3L433.5 14.5L433.8 14.5L433.8 13.6L434.1 13.6L434.1 12.8L435.6 12.8L435.6 12.5L435.9 12.5L435.9 11.6L436 11.6L436 10.8L437.2 10.8L437.2 9.9L437.3 9.9L437.3 9.1L438 9.1L438 8.2L439.3 8.2L439.3 8.0L439.6 8.0L439.6 7.1L439.7 7.1L439.7 6.3L439.7 6.3L439.7 5.4L439.9 5.4L439.9 4.6L440 4.6L440 3.7L440.7 3.7L440.7 2.9L440.9 2.9L440.9 2.0L580.3 2.0L580.3 2.0L580.4 2.0L580.4 2.9L580.4 2.9L580.4 4.0L580.4 4.0L580.4 5.1L580.4 5.1L580.4 6.3L580.4 6.3L580.4 7.7L580.4 7.7L580.4 9.7L580.4 9.7L580.4 12.5L580.4 12.5L580.4 15.9L580.4 15.9L580.4 20.1L580.4 20.1L580.4 25.0L580.4 25.0L580.4 30.3L580.4 30.3L580.4 34.6L580.4 34.6L580.4 37.4L678.7 37.4L678.7 38.0L678.8 38.0L678.8 37.1L678.8 37.1L678.8 36.3L678.8 36.3L678.8 35.4L678.8 35.4L678.8 34.6L678.8 34.6L678.8 33.5L678.8 33.5L678.8 32.0L678.8 32.0L678.8 30.6L678.8 30.6L678.8 29.8L678.8 29.8L678.8 28.1L678.8 28.1L678.8 27.2L678.9 27.2L678.9 26.4L678.9 26.4L678.9 25.2L678.9 25.2L678.9 24.1L678.9 24.1L678.9 23.0L678.9 23.0L678.9 21.8L678.9 21.8L678.9 20.7L678.9 20.7L678.9 19.6L678.9 19.6L678.9 18.4L678.9 18.4L678.9 17.3L678.9 17.3L678.9 16.5L678.9 16.5L678.9 15.3L678.9 15.3L678.9 14.2L678.9 14.2L678.9 13.3L678.9 13.3L678.9 12.2L678.9 12.2L678.9 11.4L678.9 11.4L678.9 10.5L678.9 10.5L678.9 9.7L678.9 9.7L678.9 8.2L679 8.2L679 6.8L679 6.8L679 5.7L679 5.7L679 4.6L679 4.6L679 3.4L679 3.4L679 2.6L680.6 2.6L680.6 2.3L680.6 2.3L680.6 3.7L680.6 3.7L680.6 4.6L680.6 4.6L680.6 5.7L680.6 5.7L680.6 7.1L680.6 7.1L680.6 8.5L680.6 8.5L680.6 10.5L680.6 10.5L680.6 12.5L680.6 12.5L680.6 15.0L680.6 15.0L680.6 18.2L680.6 18.2L680.6 21.3L680.6 21.3L680.6 24.4L680.6 24.4L680.6 27.8L680.7 27.8L680.7 30.6L680.7 30.6L680.7 33.7L680.7 33.7L680.7 36.0L680.7 36.0L680.7 37.7L688.8 37.7L688.8 38.0L688.8 38.0L688.8 37.1L688.8 37.1L688.8 36.3L688.8 36.3L688.8 35.4L688.8 35.4L688.8 34.0L688.8 34.0L688.8 32.9L688.8 32.9L688.8 32.0L688.8 32.0L688.8 31.2L688.9 31.2L688.9 30.3L688.9 30.3L688.9 29.5L688.9 29.5L688.9 28.6L688.9 28.6L688.9 27.5L688.9 27.5L688.9 26.7L688.9 26.7L688.9 25.5L688.9 25.5L688.9 24.4L688.9 24.4L688.9 23.3L688.9 23.3L688.9 21.8L688.9 21.8L688.9 20.7L688.9 20.7L688.9 19.6L688.9 19.6L688.9 18.2L688.9 18.2L688.9 16.7L688.9 16.7L688.9 15.3L688.9 15.3L688.9 14.2L688.9 14.2L688.9 12.5L688.9 12.5L688.9 11.1L688.9 11.1L688.9 9.7L689 9.7L689 8.2L689 8.2L689 6.8L689 6.8L689 5.4L689 5.4L689 4.0L689 4.0L689 2.6L690.6 2.6L690.6 2.6L690.6 2.6L690.6 4.0L690.6 4.0L690.6 5.4L690.6 5.4L690.6 7.1L690.6 7.1L690.6 9.4L690.6 9.4L690.6 12.2L690.6 12.2L690.6 15.0L690.6 15.0L690.6 18.4L690.7 18.4L690.7 21.8L690.7 21.8L690.7 25.0L690.7 25.0L690.7 27.8L690.7 27.8L690.7 30.6L690.7 30.6L690.7 32.9L690.7 32.9L690.7 35.2L690.7 35.2L690.7 36.9L690.7 36.9L690.7 38.0L692.1 38.0L692.1 38.0L692.2 38.0L692.2 37.1L692.2 37.1L692.2 36.3L692.2 36.3L692.2 35.4L692.2 35.4L692.2 34.6L692.2 34.6L692.2 33.7L692.3 33.7L692.3 32.9L692.3 32.9L692.3 32.0L692.3 32.0L692.3 31.2L692.3 31.2L692.3 30.3L692.4 30.3L692.4 29.5L692.4 29.5L692.4 28.6L692.5 28.6L692.5 27.8L692.6 27.8L692.6 26.9L692.6 26.9L692.6 26.1L692.7 26.1L692.7 25.2L692.9 25.2L692.9 24.4L693 24.4L693 23.5L693 23.5L693 22.7L693.5 22.7L693.5 21.8L694 21.8L694 21.0L694.9 21.0L694.9 20.1L699.1 20.1L699.1 19.6L699.1 19.6L699.1 18.7L699.2 18.7L699.2 17.9L699.2 17.9L699.2 16.7L699.2 16.7L699.2 15.9L699.2 15.9L699.2 14.8L699.2 14.8L699.2 13.3L699.2 13.3L699.2 11.4L699.2 11.4L699.2 9.1L699.2 9.1L699.2 6.3L699.2 6.3L699.2 3.7L699.2 3.7L699.2 2.0L700.7 2.0L700.7 2.3L700.7 2.3L700.7 3.7L700.7 3.7L700.7 6.0L700.7 6.0L700.7 8.8L700.7 8.8L700.7 11.9L700.7 11.9L700.7 15.6L700.7 15.6L700.7 19.9L700.7 19.9L700.7 24.4L700.7 24.4L700.7 28.9L700.7 28.9L700.7 33.2L700.7 33.2L700.7 36.3L700.7 36.3L700.7 38.0L760.9 38.0L760.9 38.0L761 38.0L761 37.1L761 37.1L761 36.3L761.9 36.3L761.9 35.4L762 35.4L762 34.6L762 34.6L762 33.7L762 33.7L762 32.9L762.3 32.9L762.3 32.0L762.4 32.0L762.4 31.2L762.4 31.2L762.4 30.3L762.9 30.3L762.9 29.5L763.1 29.5L763.1 28.6L763.2 28.6L763.2 27.8L763.3 27.8L763.3 26.9L763.3 26.9L763.3 26.1L763.4 26.1L763.4 25.2L763.6 25.2L763.6 24.4L763.6 24.4L763.6 23.5L763.7 23.5L763.7 22.7L763.8 22.7L763.8 21.8L764 21.8L764 21.0L764.1 21.0L764.1 20.1L764.3 20.1L764.3 19.3L764.9 19.3L764.9 18.4L765 18.4L765 17.6L765.5 17.6L765.5 16.7L765.6 16.7L765.6 15.9L765.7 15.9L765.7 15.0L765.8 15.0L765.8 14.2L766 14.2L766 13.3L766.8 13.3L766.8 12.5L766.9 12.5L766.9 11.6L766.9 11.6L766.9 10.8L766.9 10.8L766.9 9.9L768.2 9.9L768.2 9.7L768.2 9.7L768.2 8.8L768.3 8.8L768.3 8.0L768.3 8.0L768.3 7.1L768.4 7.1L768.4 6.3L768.5 6.3L768.5 5.4L768.8 5.4L768.8 4.6L768.8 4.6L768.8 3.7L768.8 3.7L768.8 2.9L768.9 2.9L768.9 2.0L928.7 2.0L928.7 2.6L928.7 2.6L928.7 3.4L928.7 3.4L928.7 4.6L928.7 4.6L928.7 6.0L928.7 6.0L928.7 7.4L928.7 7.4L928.7 9.1L928.8 9.1L928.8 11.1L928.8 11.1L928.8 12.8L928.8 12.8L928.8 14.8L928.8 14.8L928.8 16.5L928.8 16.5L928.8 18.2L928.8 18.2L928.8 19.9L928.8 19.9L928.8 21.3L928.8 21.3L928.8 22.7L928.8 22.7L928.8 24.4L928.8 24.4L928.8 25.8L928.8 25.8L928.8 26.9L928.8 26.9L928.8 28.1L928.8 28.1L928.8 29.2L928.8 29.2L928.8 30.1L928.8 30.1L928.8 30.9L928.8 30.9L928.8 32.0L928.8 32.0L928.8 33.2L928.9 33.2L928.9 34.0L928.9 34.0L928.9 34.9L928.9 34.9L928.9 36.0L928.9 36.0L928.9 37.1L928.9 37.1L928.9 38.0L1000 38.0"/></svg></div>
+<div><span>Load</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M0 2V18M5.2 2V18M142.1 2V18M497.8 2V18M865.1 2V18"/><path class="d2" d="M51.9 2V18M354.9 2V18M598.6 2V18M652.1 2V18"/></svg></div>
+<div><span>Play and cue</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M149.8 2V18M204.8 2V18M499.5 2V18M500.3 2V18M502.7 2V18M997.5 2V18"/><path class="d2" d="M365.4 2V18M390 2V18M425 2V18M999.8 2V18"/></svg></div>
+<div><span>Hot cue pads</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M8.8 2V18M16.2 2V18M79.6 2V18M152.1 2V18M159.4 2V18M160 2V18M160.7 2V18M161.4 2V18M162 2V18M162.7 2V18M167.3 2V18M167.4 2V18M167.6 2V18M167.8 2V18M167.9 2V18M194.3 2V18M196.9 2V18M232.6 2V18M397.5 2V18M402.5 2V18M402.8 2V18M403.1 2V18M403.7 2V18M404.4 2V18M405 2V18M505.2 2V18M740.8 2V18M868.6 2V18M869.2 2V18M869.8 2V18M870.5 2V18M871.1 2V18M898.7 2V18"/><path class="d2" d="M58.5 2V18M211.5 2V18M359.9 2V18M362.4 2V18M362.9 2V18M363.3 2V18M363.9 2V18M364.3 2V18M364.6 2V18M364.9 2V18M365.9 2V18M366.5 2V18M366.8 2V18M367.5 2V18M378.7 2V18M379.9 2V18M515.2 2V18M660.6 2V18M881.1 2V18M883.6 2V18M888.7 2V18"/></svg></div>
+<div><span>Loops</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M545.1 2V18M925.3 2V18"/><path class="d2" d="M99.7 2V18M379.1 2V18M380 2V18M452.1 2V18M775.5 2V18"/></svg></div>
+<div><span>Sync</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M148.3 2V18M148.5 2V18M163.8 2V18M176.8 2V18M177 2V18M199 2V18M199.2 2V18M873 2V18M873.1 2V18"/><path class="d2" d="M68.2 2V18M68.3 2V18M164.7 2V18M384.1 2V18M384.2 2V18M662.6 2V18M662.7 2V18"/></svg></div>
+<div><span>Effects</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M32 2V18M37.3 2V18M111.2 2V18M128.9 2V18M282 2V18M311 2V18M315.6 2V18M315.6 2V18M320.8 2V18M324.8 2V18M409.9 2V18M461.4 2V18M468.8 2V18M575.4 2V18M583.5 2V18M738.3 2V18M745.8 2V18M809.1 2V18M813.1 2V18M926 2V18M938.7 2V18M953.8 2V18M960 2V18"/><path class="d2" d="M829.7 2V18M839.8 2V18M843.5 2V18M848.5 2V18"/></svg></div>
+<div><span>Headphones</span><svg viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path class="d1" d="M143.8 2V18M342.3 2V18M475.2 2V18M588.7 2V18M717.1 2V18M719.7 2V18M870.2 2V18"/><path class="d2" d="M55.4 2V18M143.4 2V18M177.8 2V18M180.5 2V18M341.3 2V18M474.7 2V18M589.3 2V18M719.4 2V18M720.1 2V18M871.4 2V18"/></svg></div>
+<div class="ends"><span></span><p><span>Start</span><span>12.4 min</span></p></div>
+</div>
+<figcaption>140 button presses, both volume faders and every knob, from 14,300 messages. <b class="b">Blue</b> is deck 1 and <b class="o">orange</b> is deck 2. There’s no sound because the songs aren’t mine. Buttons flash when I pressed them. The controller’s other lights weren’t recorded, and how far the wheels turn is approximate.</figcaption>
+</figure>
+<h3>Two of the faults it caught</h3>
+<div class="faults">
+<div><p><b>0:59, a pad that jumped to the wrong place.</b> It landed 24 seconds too late. rekordbox had saved that spot as a loop, and Mixxx read it as a single point.</p><button type="button" class="pause" data-at="59.33" data-say="This press. rekordbox jumped to the right spot. Mine landed 24 seconds late.">See the pad press</button></div>
+<div><p><b>2:28, a quick double tap on Sync.</b> My first fix ignored the second tap, but rekordbox counts both. The tempo was wrong minutes later.</p><button type="button" class="pause" data-at="148.4" data-say="Two quick taps. My first fix ignored the second one.">See the double tap</button></div>
+</div>
+<p>The comparison logged ten differences. Eight needed fixing. I corrected the double-tap fix after the last full replay and tested it separately.</p>
+
+<h2>What it doesn’t do</h2>
+<p>A song has to be split once before its parts can be used, then the result is saved. Some effects sound close to rekordbox’s without being the same. Apple’s free developer signing also runs out every seven days, so I have to reinstall the app each week.</p>
+
+<section class="licence" aria-label="Credits">
+<h2 style="margin-top:0;font-size:1.25rem">Credits</h2>
+<p><a href="https://mixxx.org">Mixxx</a> is made by the Mixxx Development Team and shared under the GNU General Public License, version 2 or later. The original FLX4 controller mapping came with it, by Warker, nschloe, dj3730, jusko and Robert904. The iPad groundwork is by Mixxx contributor fwcd.</p>
+<p>My part is the iPad fixes, the touch layout, the reworked FLX4 controls, the song splitting inside the app, the testing tools and all of the mounts. It’s a personal build and isn’t on the App Store.</p>
+<p>This project isn’t affiliated with Mixxx, Pioneer DJ, AlphaTheta or Akai.</p>
+</section>
+<p><a href="larp.html">Next project: L.A.R.P</a></p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p>Callum Flint, Sydney. <a href="mailto:callum.flint@gmail.com">callum.flint@gmail.com</a></p><div><span>© 2026 Callum Flint, Theseus Engineering</span><a href="https://github.com/theseusengineering">github.com/theseusengineering</a></div></div></footer>
+<script src="../motion.js"></script>
+<script src="flx4-mount.js"></script>
+<script src="flx4-set.js"></script>
+</body>
+</html>

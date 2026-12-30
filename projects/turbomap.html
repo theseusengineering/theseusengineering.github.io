@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurboMap, a trip map with its own LiDAR search | Cal’s Workshop</title>
+<meta name="description" content="A hiking and paddling map that searches government laser scans of the ground for waterfalls and flat spots, with a real piece to explore in 3D.">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<style>
+.credit{display:block;font-size:.875rem;line-height:1.45;color:var(--soft);margin-top:6px}p.credit{margin-bottom:1.5em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.three figure{margin:12px 0}.three figcaption b{color:var(--ink)}
+.tm .screen{overflow:hidden;border-radius:6px}.tm .screen canvas{position:static;height:min(52vh,560px,95vw);min-height:300px;cursor:grab}.tm .screen canvas:active{cursor:grabbing}.tm .screen canvas:focus-visible{outline-offset:-3px}
+#tmpins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tmpins span{position:absolute;left:0;top:0;padding-bottom:26px;font-weight:700;font-size:1rem;line-height:1;color:#fff;cursor:pointer;pointer-events:auto;white-space:nowrap;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+#tmpins span:after{content:"";position:absolute;left:50%;bottom:0;height:22px;border-left:2px solid #f0924a}
+#tmpins span.far{font-size:0;padding:0;width:10px;height:10px;margin-top:5px;border-radius:5px;background:#f0924a;border:1px solid #16181a}#tmpins span.far:after{content:none}
+#tmcut{position:absolute;top:0;bottom:0;width:16px;margin-left:-8px;cursor:ew-resize;touch-action:pan-y;background:linear-gradient(#e9ecef,#e9ecef) center/2px 100% no-repeat}#tmcut b{position:absolute;left:50%;bottom:14px;width:44px;height:44px;margin-left:-22px;border-radius:6px;background:#e9ecef;color:#16181a;display:grid;place-items:center}#tmcut b svg{width:26px}
+.tag{position:absolute;left:0;top:0;background:#16181a;padding:4px 10px;border-radius:5px 0 4px 0;font-size:1rem;line-height:1.4;pointer-events:none}.tag.right{left:auto;right:0;border-radius:0 5px 0 4px}
+.tm .knobs{align-items:center}.tm output{font-variant-numeric:tabular-nums;min-width:2.8rem}#tmfound{color:var(--orange)}
+.tm select{font:inherit;font-size:1rem;font-weight:400;padding:6px 8px;border:1px solid var(--rule);border-radius:4px;background:#15181b;color:var(--ink);max-width:100%}
+.slopekey{display:flex;flex-wrap:wrap;gap:2px 20px;margin:8px 0 0;font-size:1rem;color:var(--soft);max-width:none}.slopekey i{display:inline-block;width:18px;height:10px;margin-right:8px;border-radius:2px}
+.tmcharts{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:32px;margin-top:8px}.tmcharts h3{font-size:1.0625rem;margin:12px 0 6px}
+.tm .tmcharts canvas{height:clamp(170px,22vh,230px);background:#101214;touch-action:pan-y}#tmcreek{cursor:ew-resize}#tmclose{cursor:default}
+.tmpos{display:flex;gap:16px;align-items:center;margin-top:12px}.tmpos .pause{min-width:10rem}.tmpos label{flex:1;min-height:44px;display:flex;align-items:center}.tmpos input{width:100%;accent-color:var(--blue)}
+#tmgo{min-width:9.5rem}
+#tmread{margin:12px 0 0;min-height:3.2em}
+#tmcut,.tm .tag{visibility:hidden}.tm.on .tag{visibility:visible}
+.app{margin:24px 0 0}.app iframe{display:block;width:100%;height:clamp(480px,74vh,700px);border:0;border-radius:6px;background:#f4eedd;color-scheme:light}
+.app figcaption{max-width:none;display:flex;flex-wrap:wrap;gap:6px 32px;justify-content:space-between}.app figcaption>span{flex:1 1 30rem;max-width:75ch}.app figcaption>a{flex:none}
+.sift{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 24px;margin:20px 0;padding:0;list-style:none}.sift li{border-top:2px solid var(--rule);padding-top:8px;font-size:1rem;line-height:1.4;color:var(--soft)}.sift b{display:block;font-size:1.625rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}.sift li:last-child{border-color:var(--orange)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:24px}.maps figure{margin:12px 0}.maps img{width:100%;border-radius:6px}
+.head.tmhead{align-items:start}.tmhead .facts{margin:10px 0 0}.tmhead div>p:last-child{margin-bottom:0}
+@media(max-width:760px){.maps{grid-template-columns:1fr;gap:8px}.three{grid-template-columns:1fr;gap:4px}.three figure{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:center;margin:6px 0}.three figcaption{margin:0}.sift{grid-template-columns:1fr 1fr}.tmcharts{grid-template-columns:minmax(0,1fr);gap:8px}.tm .knobs{gap:4px 24px}.tm .knobs [type=range]{width:150px}.app iframe{height:min(76vh,620px)}.tmhead .facts{margin-top:4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="name" href="../index.html">Cal’s Workshop</a>
+<nav aria-label="Main"><a href="../contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav>
+</header>
+<main id="main" class="wrap">
+<div class="head tmhead">
+<div>
+<h1>TurboMap</h1>
+<p class="full">Hiking and paddling trip builder</p>
+<p class="lede">Layered map software I made for planning trips around the Hawkesbury and Broken Bay, north of Sydney. I enjoy hunting unmapped waterfalls, and so it contains my own de-noised database sweep search of government laser scans for sudden drops in lidar elevation along known creeks (i.e. potential undiscovered waterfalls!!)</p>
+<p>Over an area about 38 by 36 km, it flagged 496 possible waterfalls. The map puts them beside the tracks, boat ramps and tides I need to plan a trip.</p>
+</div>
+<dl class="facts">
+<dt>Type</dt><dd>Personal project</dd>
+<dt>Made</dt><dd>November 2026</dd>
+<dt>Built with</dt><dd>Python, Leaflet and three.js</dd>
+<dt>Data</dt><dd>7.45 GB of NSW height maps in 403 tiles, plus OpenStreetMap</dd>
+</dl>
+</div>
+<figure class="app">
+<iframe id="tmapp" src="../files/turbomap-app/index.html" title="TurboMap, working: a layer list beside a map of Refuge Bay" allow="fullscreen"></iframe>
+<figcaption><span>This is the real app, running here on a 9 km piece of its map. Green is flat, dark red is cliff, and the light blue markers are possible waterfalls my search found. Turn layers on and off, search for a place, click a marker, or use the ruler to measure a walk.<span class="credit">Slope made from height data © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Tracks, creeks and places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. My own copy uses aerial photos. Here they’re swapped for shaded heights, and the live fire and park alerts are off.</span></span><a href="../files/turbomap-app/index.html" target="_blank" rel="noopener">Open the map full size</a></figcaption>
+</figure>
+
+<h2>How it finds a waterfall</h2>
+<p>LiDAR measures the ground from the air with a laser, and in these height maps the trees have been taken out. My search follows each creek downhill and flags any spot where the bed drops at least 6 m within 10 m.</p>
+<p>This is a real 3 km piece. Follow a creek over its falls, or change the drop and it searches again. Drag the ground to turn it, or drag the white line to see how steep it is.</p>
+<figure class="demo tm" id="tmbox">
+<div class="screen">
+<canvas id="tmview" tabindex="0" role="img" aria-label="3D model of the ground around Refuge Bay: a flat plateau cut by creeks that fall off cliffs into the water. Arrow keys turn it, plus and minus zoom."></canvas>
+<div id="tmpins" aria-hidden="true"></div>
+<i id="tmcut" aria-hidden="true"><b><svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 2 2 8l6 6M18 2l6 6-6 6"/></svg></b></i><span class="tag" id="tmsteep" aria-hidden="true">Slope</span><span class="tag right" id="tmbare" aria-hidden="true">Bare ground</span>
+<p id="tmnote" class="stagenote" role="status"></p>
+</div>
+<div class="knobs">
+<button type="button" class="pause" id="tmgo">Follow the creek</button>
+<button type="button" class="pause" id="tmall">Show the whole piece</button>
+<label>Flag drops of at least <input type="range" id="tmleast" min="3" max="20" value="6"> <output id="tmcount" for="tmleast">6 m</output></label>
+<b id="tmfound" role="status"></b>
+</div>
+<div class="knobs">
+<label>Slope colours <input type="range" id="tmwipe" min="0" max="100" value="32"></label>
+<label>Zoom <input type="range" id="tmzoom" min="0" max="100" value="16"></label>
+<label>Go to <select id="tmpick"><option value="">Choose a drop</option></select></label>
+</div>
+<p class="slopekey"><span><i style="background:#2ea043"></i>Up to 8°</span><span><i style="background:#d6c940"></i>8 to 18°</span><span><i style="background:#e88c28"></i>18 to 30°</span><span><i style="background:#c8281e"></i>30 to 45°</span><span><i style="background:#5a1c15"></i>Over 45°</span></p>
+<div class="tmcharts">
+<div><h3>The creek from top to bottom</h3><canvas id="tmcreek" role="img" aria-label="Height of the chosen creek along its length, with the flagged drops in orange"></canvas>
+<div class="tmpos"><label><span class="hush">Position along the creek</span><input type="range" id="tmpos" min="0" max="100" step="1" value="0"></label></div></div>
+<div><h3>The white dot, up close</h3><canvas id="tmclose" role="img" aria-label="Close-up of the creek bed at the chosen position, at true scale, with the drop over the next 10 metres measured"></canvas><p id="tmread"></p></div>
+</div>
+<figcaption>The labels show how far the bed falls over 30 m from the top of each drop. A dot without a label is behind a hill or a bigger label. In the graphs, grey is the ground under the mapped line and blue is the creek bed the search works out. This view, made for this page, runs the project’s own search on a slightly coarser copy of the heights, so Refuge Bay falls reads 30.8 m here and 30.4 m in the full version. Those falls were already known, so they were the first check that the search works.<span class="credit">Heights © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resampled and coloured by me. Creek lines © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</span></figcaption>
+</figure>
+
+<h3>From 403 tiles to one map</h3>
+<p>I requested the heights through ELVIS, the government’s elevation website. My scripts join them, using the newest survey for each square and a coarser map to fill the gaps. The creek lines on the map often cut corners, as in the last picture, so the search uses the lowest ground within about 10 m. My first limits flagged 1,179 places. Tightening them left 496.</p>
+<div class="three">
+<figure><img src="../img/turbomap-heights-900.webp" srcset="../img/turbomap-heights-640.webp 640w, ../img/turbomap-heights-900.webp 900w" sizes="(max-width:760px) 100vw, 340px" width="900" height="900" alt="The ground as a blurry grey picture, dark near the water and white on the hill" loading="lazy"><figcaption><b>Heights.</b> Brighter is higher. The cliffs are hard to see.</figcaption></figure>
+<figure><img src="../img/turbomap-slope-900.webp" srcset="../img/turbomap-slope-640.webp 640w, ../img/turbomap-slope-900.webp 900w" sizes="(max-width:760px) 100vw, 340px" width="900" height="900" alt="The same ground coloured by slope, with green flats and a dark red line of cliffs along the water" loading="lazy"><figcaption><b>Slope.</b> The same heights, coloured by how steep they are.</figcaption></figure>
+<figure><img src="../img/turbomap-drops-900.webp" srcset="../img/turbomap-drops-640.webp 640w, ../img/turbomap-drops-900.webp 900w" sizes="(max-width:760px) 100vw, 340px" width="900" height="900" alt="The same ground shaded like a plaster model, with a blue creek line and two orange dots near the cliff" loading="lazy"><figcaption><b>Drops.</b> The mapped creek in blue, with the flagged drops in orange.</figcaption></figure>
+</div>
+<p class="credit">All three are the same 1.3 km square, drawn from height data © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Creek © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+
+<h2>Possible waterfalls and paddling distance</h2>
+<div class="maps">
+<figure><img src="../img/turbomap-falls-1200.webp" srcset="../img/turbomap-falls-640.webp 640w, ../img/turbomap-falls-1200.webp 1200w" sizes="(max-width:760px) 100vw, 524px" width="1200" height="1125" alt="Map of the rivers and bays with hundreds of orange dots, thickest in the steep creeks to the south west and north east" loading="lazy"><figcaption>All 496. Bigger dots are bigger drops, up to 50.7 m.</figcaption></figure>
+<figure><img src="../img/turbomap-reach-1200.webp" srcset="../img/turbomap-reach-640.webp 640w, ../img/turbomap-reach-1200.webp 1200w" sizes="(max-width:760px) 100vw, 524px" width="1200" height="1125" alt="The same map with the water in shades of blue, palest around the white launch points and darkest in the far upper creeks" loading="lazy"><figcaption>Paddling distance from the nearest of 49 launches (white), going around the land.<span class="slopekey"><span><i style="background:#deedfa"></i>Under 1 km</span><span><i style="background:#96c6f0"></i>1 to 2</span><span><i style="background:#3d8fe8"></i>2 to 3</span><span><i style="background:#1f5496"></i>3 to 4</span><span><i style="background:#112d56"></i>Over 4</span></span></figcaption></figure>
+</div>
+<p class="credit">Both maps cover the same 38 by 36 km. Heights and water © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Launches from OpenStreetMap and Transport for NSW.</p>
+<p>These are only possible waterfalls. Some may be dry gullies, and the project has no record of a visit to any of them. If a creek isn’t on OpenStreetMap, the search never looks there.</p>
+<h3>Choosing a trip</h3>
+<p>Scripts work this out before anything reaches the map. A flat spot on top of a cliff is no use from a kayak, so each one has to have a way up from the water. Waterfalls add points. Distance and time far from shore take them away.</p>
+<ol class="sift"><li><b>49</b>launches I can drive to</li><li><b>1,210</b>flat spots I could climb to from the water</li><li><b>666</b>options for a one-night trip</li><li><b>3</b>picked by the scripts</li></ol>
+<p>Flat ground doesn’t mean camping is allowed there. That still has to be checked.</p>
+
+<h2>3D route preview</h2>
+<p>This is the last kilometre into Refuge Bay, one of the falls the search found, built from the same heights. It starts by itself. Drag to look around. At the end, pull the tide down and the beach dries out. Each of the eight trips I’ve planned has a 3D version like this.</p>
+<figure class="app">
+<iframe id="tmpaddle" data-src="../files/turbomap-app/paddle3d.html?trip=refuge" title="TurboMap’s 3D paddle, working: the view from a kayak on Cowan Creek, with a small map, a play button and a tide slider"></iframe>
+<figcaption><span>The real 3D page, on part of one trip. I swapped the aerial photo on the hills for colours made from the slope, because its licence may not allow republishing.<span class="credit">Heights © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></span><a href="../files/turbomap-app/paddle3d.html?trip=refuge" target="_blank" rel="noopener">Open the paddle full size</a></figcaption>
+</figure>
+
+<h2>When there’s no signal</h2>
+<p>I can save a whole trip to my phone, which takes about 43 MB. Tides are worked out on the phone too. At the main ports they were typically within 2.5 minutes and 1.3 cm of the Bureau of Meteorology’s tables. If the phone dies, I have an eight-page paper pack for one trip, made to print in black and white.</p>
+<div class="maps">
+<figure><img src="../img/turbomap-tides-1200.webp" srcset="../img/turbomap-tides-640.webp 640w, ../img/turbomap-tides-1200.webp 1200w" sizes="(max-width:760px) 100vw, 524px" width="1200" height="843" alt="TurboMap’s tide panel: a curve of the day’s tide with the times and heights of two highs and two lows" loading="lazy"><figcaption>Tides, worked out in the app. To see it in the map above, turn on Swimming spots, click one and press “Tides &amp; sun”.<span class="credit">Tide constants from TICON-3 (Hart-Davis, Dettmering and Seitz, 2022), CC BY 4.0, and fitted to Bureau of Meteorology predictions.</span></figcaption></figure>
+<figure><img class="paper" src="../img/turbomap-print-map-780.webp" srcset="../img/turbomap-print-map-640.webp 640w, ../img/turbomap-print-map-780.webp 780w" sizes="(max-width:760px) 100vw, 524px" width="780" height="548" alt="Black and white printed map of a headland with 1 m contour lines, denser hatching where it is steeper" loading="lazy"><figcaption>Part of the paper pack, at Refuge Bay. Denser hatching is steeper ground.<span class="credit">Heights © State of New South Wales (Spatial Services), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span></figcaption></figure>
+</div>
+
+<section class="licence" aria-label="Licence">
+<p>The height maps, base maps, tracks and creeks belong to the people credited beside each picture. The map runs on Leaflet and the 3D paddle on three.js, which are both open source. The searches, scoring and layout are mine.</p>
+</section>
+<p><a href="f1.html">Next project: F1 Telemetry</a></p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p>Callum Flint, Sydney. <a href="mailto:callum.flint@gmail.com">callum.flint@gmail.com</a></p><div><span>© 2026 Callum Flint, Theseus Engineering</span><a href="https://github.com/theseusengineering">github.com/theseusengineering</a></div></div></footer>
+<script src="../motion.js"></script>
+<script src="turbomap.js"></script>
+</body>
+</html>

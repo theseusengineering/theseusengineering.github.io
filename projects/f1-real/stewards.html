@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html data-real-names lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steward's Room</title>
+    <link rel="stylesheet" href="stewards.css">
+  <script src="offline.js"></script>
+</head>
+<body class="sr">
+<div id="app">
+  <header class="hdr">
+    <div class="brand"><i></i>STEWARD'S ROOM</div>
+    <div class="picker"><select id="race" title="Race"></select></div>
+    <button id="build" class="hbtn primary" hidden>Build replay</button>
+    <span class="dot-live" id="live" title="Server"></span>
+    <span class="status" id="status">Connecting…</span>
+    <div class="seg" id="views">
+      <button data-view="3d" class="on">3D</button>
+      <button data-view="overhead">Overhead</button>
+      <button data-view="map">Track map</button>
+    </div>
+    <button class="hbtn" id="registerBtn" hidden>Register</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="view" id="view3d"></div>
+    <canvas class="view" id="viewOverhead" hidden></canvas>
+    <canvas class="view" id="viewMap" hidden></canvas>
+    <div class="labels" id="labels" data-moving></div>
+
+    <aside class="tower glass" id="tower">
+      <div class="tower-head">
+        <div class="lap num" id="lap">LAP <small>–/–</small></div>
+        <div class="flag" id="flag">GREEN</div>
+        <button class="collapse-btn" id="towerToggle" title="Collapse">▾</button>
+      </div>
+      <div class="tower-body">
+        <div class="tower-cols"><span>Pos</span><span></span><span>Driver</span><span style="text-align:right">Interval</span><span>Tyre</span><span></span></div>
+        <div id="towerRows"></div>
+        <div class="tower-foot">Click a driver for Car A, then another for Car B · double-click to follow</div>
+      </div>
+    </aside>
+
+    <div class="cambar glass" id="cambar">
+      <span class="lbl">Camera</span>
+      <div class="seg" id="camModes">
+        <button data-cam="follow" class="on" title="Orbit around the followed car (F)">Follow</button>
+        <button data-cam="chase" title="Behind the car">Chase</button>
+        <button data-cam="onboard" title="T-cam above the cockpit">Onboard</button>
+        <button data-cam="cockpit" title="Driver's eye inside the cockpit, with live mirrors; drag to look around, double-click to recentre">Cockpit</button>
+        <button data-cam="tv" title="Trackside broadcast cameras">TV</button>
+        <button data-cam="heli" title="Above the battle">Heli</button>
+        <button data-cam="free" title="Free fly (WASD)">Free</button>
+      </div>
+      <span class="lbl">On</span>
+      <div class="seg" id="camTarget">
+        <button data-target="a" class="chip-a on" title="Follow Car A (1)">A</button>
+        <button data-target="b" class="chip-b" title="Follow Car B (2)">B</button>
+        <button data-target="leader" title="Follow the leader">P1</button>
+      </div>
+      <div class="seg"><button id="lineBtn" title="Racing line: the AI's average line in clean air (G)">Racing line</button><button id="rnBtn" title="Racenet racing line: the game's own line from the Racenet file (N)">Racenet line</button></div>
+      <button class="hbtn" id="helpBtn" title="Controls (H)">?</button>
+    </div>
+
+    <div class="situation-banner glass" id="banner" hidden></div>
+    <canvas class="minimap glass" id="minimap"></canvas>
+
+    <section class="drawer glass hidden" id="drawer"><canvas id="traces"></canvas></section>
+
+    <aside class="spanel glass" id="spanel">
+      <div class="sp-head">
+        <span class="sp-title">Stewards</span>
+        <span class="status" id="pairStatus"></span>
+        <button class="collapse-btn" id="panelToggle" title="Collapse panel">▸</button>
+      </div>
+      <div class="pair">
+        <label><span class="la">CAR A</span><select id="carA"></select></label>
+        <button class="swap" id="swap" title="Swap A and B">⇄</button>
+        <label><span class="lb">CAR B</span><select id="carB"></select></label>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-tab="live" class="on">Live</button>
+        <button data-tab="corner">Corner</button>
+        <button data-tab="incidents">Incidents</button>
+        <button data-tab="hearing" hidden>Hearing</button>
+      </div>
+      <div class="tabpane on" data-pane="live">
+        <div class="lights">
+          <div class="lcard ca" id="lightA"><div class="lamp"></div><div class="nm">Car A</div><div class="role">–</div><div class="txt"></div></div>
+          <div class="lcard cb" id="lightB"><div class="lamp"></div><div class="nm">Car B</div><div class="role">–</div><div class="txt"></div></div>
+        </div>
+        <div class="situ" id="situ">Select two cars in the timing tower.</div>
+        <div class="metrics" id="metrics"></div>
+        <div class="sec">Checks <small>2025 FIA guidelines</small></div>
+        <div class="checks" id="checks"></div>
+      </div>
+      <div class="tabpane" data-pane="corner">
+        <div class="sec">Discretion factors <small id="discCorner"></small></div>
+        <table class="dtable" id="disc"></table>
+        <div class="sec">Contested corners</div>
+        <div class="list" id="corners"></div>
+      </div>
+      <div class="tabpane" data-pane="incidents">
+        <div class="sec">Contacts and off-tracks
+          <div class="seg" id="incFilter" style="margin-left:auto">
+            <button data-inc="humans" class="on">Callum &amp; friend</button>
+            <button data-inc="all">Everyone</button>
+          </div>
+        </div>
+        <div class="list" id="incidents"></div>
+        <div class="sec">Battles <small>within 1 s</small></div>
+        <div class="list" id="battles"></div>
+        <div class="sec">Game penalties</div>
+        <div class="list" id="penalties"></div>
+      </div>
+      <div class="tabpane" data-pane="hearing">
+        <div class="form">
+          <div class="sec" style="margin-top:0">Incident dossier</div>
+          <div class="win-grid">
+            <label for="win0">From</label>
+            <input type="text" id="win0" class="clock-in" inputmode="decimal" placeholder="m:ss.s" title="Race clock, minutes:seconds (as shown bottom left)">
+            <output id="win0lap" class="lap-out" title="Lap at this time">Lap –</output>
+            <label for="win1">To</label>
+            <input type="text" id="win1" class="clock-in" inputmode="decimal" placeholder="m:ss.s" title="Race clock, minutes:seconds (as shown bottom left)">
+            <output id="win1lap" class="lap-out" title="Lap at this time">Lap –</output>
+          </div>
+          <div class="row2">
+            <button class="hbtn" id="winCorner">Use current corner</button>
+            <button class="hbtn" id="winNow">Around now</button>
+          </div>
+          <div class="row2">
+            <label><input type="checkbox" id="blind" checked> Blind dossier (this page still shows names)</label>
+            <label><input type="checkbox" id="stills" checked> Stills</label>
+          </div>
+          <button class="hbtn primary" id="dossier">Write incident dossier</button>
+          <div class="out" id="dossierOut"></div>
+          <div class="note" id="geomNote"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="help glass" id="help" hidden>
+      <h3>Controls</h3>
+      <table>
+        <tr><td><kbd>Left drag</kbd></td><td>Orbit the camera</td></tr>
+        <tr><td><kbd>Right drag</kbd></td><td>Pan</td></tr>
+        <tr><td><kbd>Scroll</kbd></td><td>Zoom towards the cursor</td></tr>
+        <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Fly (switches to Free camera)</td></tr>
+        <tr><td><kbd>E</kbd> / <kbd>Shift</kbd></td><td>Fly up / down (3D view)</td></tr>
+        <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Fly speed slower / faster</td></tr>
+        <tr><td><kbd>Space</kbd>, <kbd>K</kbd> or <kbd>P</kbd></td><td>Play / pause</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Back / forward 5 s</td></tr>
+        <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Previous / next frame</td></tr>
+        <tr><td><kbd>1</kbd> <kbd>2</kbd></td><td>Follow Car A / Car B</td></tr>
+        <tr><td><kbd>F</kbd> <kbd>C</kbd> <kbd>R</kbd></td><td>Follow camera · cycle cameras · reset view</td></tr>
+        <tr><td><kbd>Cockpit</kbd></td><td>Drag to look around · double-click to look ahead · click a car to jump into its cockpit</td></tr>
+        <tr><td><kbd>T</kbd> <kbd>L</kbd></td><td>Telemetry drawer · car labels</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Racing line</td></tr>
+        <tr><td><kbd>N</kbd></td><td>Racenet racing line</td></tr>
+        <tr><td><kbd>H</kbd> or <kbd>?</kbd></td><td>This help</td></tr>
+      </table>
+    </div>
+
+    <div class="toast glass hide" id="toast"></div>
+    <div id="noReplay" hidden></div>
+    <div class="loading" id="loading" hidden><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+  </main>
+
+  <footer class="transport">
+    <button class="tbtn" id="back5" title="Back 5 s (←)"><svg viewBox="0 0 24 24"><path d="M11 6v12l-8.5-6zM21 6v12l-8.5-6z"/></svg></button>
+    <button class="tbtn" id="stepB" title="Previous frame (,)"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button>
+    <button class="tbtn play" id="play" title="Play / pause (K)"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 5v14l12-7z"/></svg></button>
+    <button class="tbtn" id="stepF" title="Next frame (.)"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6v12l10.5-6z"/></svg></button>
+    <button class="tbtn" id="fwd5" title="Forward 5 s (→)"><svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></button>
+    <select class="speed" id="speed" title="Playback speed">
+      <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
+    </select>
+    <div class="clock num"><b id="clockMain">–</b><span id="clockSub">–</span></div>
+    <div class="timeline" id="timeline"><canvas id="timelineCv"></canvas><div class="ttip" id="ttip" hidden></div></div>
+    <button class="toggle" id="drawerBtn" title="Telemetry (T)">Telemetry</button>
+    <button class="toggle on" id="labelsBtn" title="Car labels (L)">Labels</button>
+  </footer>
+</div>
+
+<dialog class="reg" id="register">
+  <h2>Steward register</h2>
+  <div id="registerBody"></div>
+  <form method="dialog" style="margin-top:14px"><button class="hbtn">Close</button></form>
+</dialog>
+
+<script src="kit.js"></script>
+<script src="stewards.js"></script>
+</body>
+</html>

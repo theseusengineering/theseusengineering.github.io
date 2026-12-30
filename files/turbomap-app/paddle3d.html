@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob: 'unsafe-inline'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paddle the route · TurboMap</title>
+<link rel="icon" href="data:,">
+<!-- Data: trips3d/<id>.js built by tools/build_trip3d.py. Works from file:// and tools/serve.py. -->
+<style>
+@font-face{font-family:Figtree;src:url(vendor/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Outfit;src:url(vendor/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html.framed #view{touch-action:pan-y}html.framed #top a{display:none}#hud tr:first-child,#days,#ticks,#hud .day{display:none}#hud h1{margin-bottom:8px}#fps{display:none}#hud,#bottom{backdrop-filter:none}@media(max-width:600px){#bottom{margin-bottom:22px}#mini,#hud h1,#hud tr:nth-child(3),#hud .foot{display:none}#hud{padding:4px 14px 6px}#hud tr:nth-child(2) td{border:0}}@media(min-width:761px) and (max-height:690px){#mini:not(.big){width:210px;height:210px}}
+:root{
+  --cream:#f4eedd;--cream2:#ebe3cb;--paper:#faf6ea;--moss:#6b7f4e;--moss-d:#4f5f38;--sel:#e4ead8;--sage-l:#dde5cc;
+  --mustard:#e2c46a;--dot:#b08a2e;--brown:#7a5638;--bark:#4a3624;--ink:#3b2c1e;--dim:#6e5c48;--line:#d9ceb2;--danger:#a8322a;
+  --ui:Figtree,system-ui,sans-serif;--display:Outfit,Figtree,sans-serif;--shadow:0 4px 18px #3b2c1e33;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9dccf;color:var(--ink);font:14px/1.4 var(--ui)}
+button,select,input{font:inherit;color:inherit}
+#view{position:fixed;inset:0;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+canvas{display:block}
+.card{background:#faf6eaee;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+#hud{position:fixed;left:16px;top:16px;padding:12px 16px;min-width:260px;max-width:min(380px,calc(100vw - 32px))}
+#hud h1{margin:0;font:700 22px/1.1 var(--display);color:var(--bark);letter-spacing:-.01em}
+#hud .day{margin:2px 0 8px;font-weight:600;color:var(--brown);font-size:13px}
+#hud table{border-collapse:collapse;width:100%;font-size:13px}
+#hud td{padding:3px 0;border-top:1px solid var(--line)}
+#hud td:first-child{color:var(--dim);width:52px}
+#hud td b{color:var(--bark)}
+#hud .bar{height:4px;border-radius:2px;background:var(--cream2);margin-top:3px;overflow:hidden}
+#hud .bar i{display:block;height:100%;background:var(--mustard)}
+#next b{color:var(--moss-d)}
+#hud .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--dim)}
+#compass{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);position:relative;flex:none}
+#compass svg{position:absolute;inset:0}
+#top{position:fixed;right:16px;top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 320px)}
+.chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 14px;border-radius:999px;
+  font:600 13px/1 var(--ui);color:var(--bark);background:var(--paper);border:1px solid var(--line);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.chip:hover{border-color:var(--brown)}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--moss);color:var(--moss-d)}
+.chip:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--moss-d);outline-offset:2px}
+select.chip{appearance:none;padding-right:30px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237a5638' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center}
+#bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(980px,calc(100vw - 32px));padding:10px 14px 12px}
+#row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#play{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+#play:hover{background:var(--moss-d)}
+.days{display:flex;gap:6px}
+.days button{all:unset;box-sizing:border-box;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:13px;color:var(--bark);cursor:pointer}
+.days button:hover{border-color:var(--brown)}
+.days button.on{background:var(--sel);border-color:var(--moss);color:var(--moss-d)}
+label.ctl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--brown);text-transform:uppercase;letter-spacing:.05em}
+label.ctl select{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--bark);border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:5px 6px}
+#tideV{font-variant-numeric:tabular-nums;min-width:52px;text-transform:none;letter-spacing:0;color:var(--bark)}
+.sp{flex:1}
+#scrubwrap{position:relative;margin-top:12px;height:26px}
+#ticks{position:absolute;left:8px;right:8px;top:0;bottom:0;pointer-events:none}
+#ticks span{position:absolute;top:1px;bottom:1px;width:2px;margin-left:-1px;background:var(--brown);border-radius:1px}
+#ticks em{position:absolute;top:-14px;font:600 10px/1 var(--ui);font-style:normal;color:var(--brown);transform:translateX(-50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--mustard) var(--p,0%),var(--cream2) var(--p,0%));border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--bark);border:2px solid var(--paper);box-shadow:0 1px 4px #0005}
+#scrub{position:absolute;left:0;right:0;top:4px;width:100%;margin:0}
+#tide{width:120px}
+#hint{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);padding:10px 16px;font-weight:600;color:var(--bark);pointer-events:none;transition:opacity .6s}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--cream);z-index:10;text-align:center;padding:24px}
+#load h2{font:700 24px/1.2 var(--display);color:var(--bark);margin:0 0 6px}
+#load p{margin:4px 0;color:var(--dim)}
+#load code{background:var(--paper);border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:12px}
+#attr{position:fixed;right:8px;bottom:2px;font-size:10px;color:#fffc;text-shadow:0 0 3px #000a;pointer-events:none}
+#mini{position:fixed;left:16px;top:var(--mtop,240px);width:260px;height:260px;padding:0;overflow:hidden;z-index:4;
+  transition:width .25s ease,height .25s ease,top .25s ease;cursor:crosshair}
+#mini.big{top:16px;width:50vw;height:calc(100vh - 32px)}
+#mini canvas{display:block;width:100%;height:100%}
+#mini .lab{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;color:#fff;text-shadow:0 0 3px #000c;pointer-events:none}
+#mini .key{position:absolute;right:8px;top:6px;font-size:11px;color:#fff;text-shadow:0 0 3px #000c;pointer-events:none;display:none;text-align:right;line-height:1.5}
+#mini.big .key{display:block}
+#mini .mz{position:absolute;left:8px;top:8px;display:none;flex-direction:column;gap:4px}
+#mini:hover .mz{display:flex}
+#mini .mopen{position:absolute;right:8px;bottom:34px;display:none;padding:5px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);
+  color:var(--bark);font:600 12px/1.2 var(--ui);text-decoration:none;box-shadow:0 1px 4px #0004;cursor:pointer}
+#mini .mopen:hover{background:var(--cream2)}
+#mini:hover .mopen{display:block}
+#mini.big .mz{top:8px}
+#mini .mz button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--bark);font:700 16px/1 var(--ui);cursor:pointer;padding:0}
+#mini .mz button:hover{background:var(--cream2)}
+#mini .key i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+@media (max-width:760px){#top{max-width:none;top:auto;bottom:calc(var(--bh,170px) + 24px)}#hud{min-width:0}#mini{width:150px;height:150px}#mini.big{width:calc(100vw - 32px);height:60vh}}
+</style>
+<script src="trips3d/index.js" onerror="window.TRIP3D_INDEX=window.TRIP3D_INDEX||[]"></script>
+</head>
+<body>
+<div id="view" aria-label="3D view: drag to look around"></div>
+
+<section id="hud" class="card" aria-live="polite">
+  <h1 id="tname">Paddle the route</h1>
+  <div class="day" id="dname">&nbsp;</div>
+  <table>
+    <tr><td>Day</td><td><b id="dkm">-</b><div class="bar"><i id="dbar"></i></div></td></tr>
+    <tr><td>Trip</td><td><b id="tkm">-</b><div class="bar"><i id="tbar"></i></div></td></tr>
+    <tr><td>Next</td><td id="next">-</td></tr>
+    <tr><td>Landing</td><td id="landing" title="At the current tide, how much exposed flat lies between deep-enough water and the end of today's paddle">-</td></tr>
+  </table>
+  <div class="foot"><span id="fps"></span><span id="eta"></span><span id="compass" title="Heading (north up)"><svg viewBox="0 0 28 28"><g id="needle"><path d="M14 4l4 10h-8z" fill="#a8322a"/><path d="M14 24l4-10h-8z" fill="#7a5638"/></g></svg></span></div>
+</section>
+
+<section id="mini" class="card" aria-label="Map: live position (hover to enlarge, click to jump)">
+  <canvas id="mcv"></canvas>
+  <div class="lab" id="mlab"></div>
+  <div class="mz"><button type="button" id="mzin" aria-label="Zoom in">+</button><button type="button" id="mzout" aria-label="Zoom out">−</button></div>
+  <a class="mopen" id="mopen" href="index.html" target="_blank" rel="noopener" title="Open this spot in the main TurboMap (new tab)">Open in TurboMap ↗</a>
+  <div class="key"><span><i style="background:#2f8fd8b0"></i>Water in the 3D model at this tide</span><br><span><i style="background:#ff8a3d"></i>Route · click to jump there</span></div>
+</section>
+
+<nav id="top">
+  <select id="pick" class="chip" aria-label="Trip" hidden></select>
+  <button class="chip" id="drone" aria-pressed="false" title="Chase camera 60 m up (D)">Drone</button>
+  <button class="chip" id="free" aria-pressed="false" title="Keep the look direction after dragging (F)">Free look</button>
+  <a class="chip" href="index.html">Back to map</a>
+</nav>
+
+<section id="bottom" class="card">
+  <div id="row1">
+    <button id="play" aria-label="Play (space)" title="Play / pause (space)"><svg id="icoPlay" width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="currentColor"/></svg><svg id="icoPause" width="18" height="18" viewBox="0 0 18 18" style="display:none"><path d="M4 2h4v14H4zM10 2h4v14h-4z" fill="currentColor"/></svg></button>
+    <div class="days" id="days"></div>
+    <span class="sp"></span>
+    <label class="ctl">Speed <select id="speed">
+      <option value="1">Real time (6 km/h)</option><option value="5">×5</option><option value="20" selected>×20</option>
+      <option value="50">×50</option><option value="200">×200</option></select></label>
+    <label class="ctl">Tide <input id="tide" type="range" min="-0.9" max="1.2" step="0.05" value="0" aria-label="Tide level, metres AHD"><span id="tideV">0.00 m</span></label>
+  </div>
+  <div id="scrubwrap"><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Position along the trip (arrow keys)"><div id="ticks"></div></div>
+</section>
+<div id="hint" class="card">Drag to look around</div>
+<div id="attr">Heights © State of New South Wales (Spatial Services), CC BY 4.0. Hill colours are made up</div>
+<div id="load"><div><h2>Loading trip…</h2><p id="loadmsg">Building the terrain</p></div></div>
+
+<script src="js/paddle3d.js"></script>
+<script>(function(){const set=()=>{const r=document.getElementById("row1");const p=r&&r.closest("section,div[id]:not(#row1)")||r;if(p)document.documentElement.style.setProperty("--bh",(innerHeight-p.getBoundingClientRect().top)+"px")};addEventListener("load",set);addEventListener("resize",set);setTimeout(set,1500)})();</script>
+<style>@media (hover:none){#mini .mz{display:flex}}</style>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom page</title>
+<link rel="stylesheet" href="custom.css">
+<script src="offline.js"></script>
+</head>
+<body class="custom-page" data-mode="race">
+<div class="topbar custom-topbar">
+  <div class="track-info" id="customTitle">CUSTOM</div>
+  <div class="custom-mode seg" role="group" aria-label="Page mode">
+    <button type="button" data-mode="race">Race</button>
+    <button type="button" data-mode="quali">Quali</button>
+  </div>
+  <div class="custom-mode custom-orient seg" role="group" aria-label="Layout orientation">
+    <button type="button" data-orient="vertical" title="Vertical layout">Vert</button>
+    <button type="button" data-orient="horizontal" title="Horizontal layout">Horiz</button>
+  </div>
+  <div id="customDot" class="conn" data-state="offline" role="status"></div>
+  <button type="button" class="c-menu-button" id="layoutMenu" aria-label="Layout menu" aria-expanded="false" title="Layout"><span></span><span></span><span></span></button>
+</div>
+
+<!-- Elements auxiliary/race_laps.js writes to that this layout doesn't show; the Laps widget is that script, unchanged. -->
+<div hidden>
+  <div id="track-name"></div><span id="connection-label"></span><span id="statusDot"></span>
+  <div id="race-laps-kicker"></div><p id="lap-subtitle"></p>
+  <select id="rival-select"></select>
+</div>
+
+<div class="view">
+  <main class="custom-layout" id="customLayout"></main>
+
+  <!-- Each [data-widget] is one element in auxiliary/custom_catalog.js; custom_layout.js moves it into a tile when it's on screen. -->
+  <div id="widgetPool" hidden>
+    <section data-widget="race-delta" class="c-delta" id="raceDelta">
+      <div class="c-delta-main">
+        <span class="c-delta-label">Gap behind</span>
+        <span class="c-delta-value" id="raceGap">--</span>
+        <span class="c-delta-sub" id="raceGapWho">Waiting for race gap data</span>
+      </div>
+      <div class="c-delta-side">
+        <span class="c-delta-label">Current lap</span>
+        <span class="c-delta-lap" id="raceLapTime">--:--.---</span>
+      </div>
+    </section>
+
+    <section data-widget="crossover" class="c-card">
+      <div class="c-title">Crossover <span class="c-title-note">AI clean median</span><span class="c-title-end" id="crossoverCall"></span></div>
+      <div id="crossoverWidget" class="c-cross"></div>
+    </section>
+
+    <section data-widget="sets" class="c-card">
+      <div class="c-title">Remaining sets</div>
+      <div class="remaining-sets-box" data-tyre-sets></div>
+    </section>
+
+    <section data-widget="wear" class="c-card c-wear">
+      <div class="c-title">Tyre wear <span class="c-title-note">you vs Friend, average %</span></div>
+      <div class="c-wear-readout" id="wearReadout">
+        <div class="c-wear-item"><span class="label">You</span><span class="c-wear-pct c-wear-you" id="wearYou" title="Your average wear" hidden></span></div>
+        <div class="c-wear-item"><span class="label">Friend</span><span class="c-wear-pct c-wear-con" id="wearCon" title="Friend's average wear" hidden></span></div>
+        <div class="c-wear-item"><span class="label">Friend ERS <span id="conorErsMode" class="c-ers-mode" title="Friend's ERS deploy mode" hidden></span></span><span id="conorErs" class="c-wear-pct c-partner-ers" title="Friend's ERS store" hidden></span></div>
+      </div>
+      <div class="c-chart"><canvas id="tyreChartAvg"></canvas></div>
+    </section>
+
+    <section data-widget="board" class="strategy-board c-board">
+      <div class="st-header"><div>#</div><div>Name</div><div>Pits</div><div>Tyre</div><div>Int</div><div>Friend</div><div>Pen</div></div>
+      <div id="strategyRows" class="st-rows"></div>
+    </section>
+
+    <section data-widget="model" class="c-card c-model">
+      <div class="c-title">Race model<span class="c-title-end" id="modelAge"></span></div>
+      <div id="modelWidget" class="c-panel"><div class="c-empty">Waiting for the race model: it runs once a race is live.</div></div>
+    </section>
+
+    <section data-widget="pit" class="c-card c-pit">
+      <div class="c-title">Pit strategy</div>
+      <div id="pitWidget" class="c-panel"><div class="c-empty">Waiting for the race model.</div></div>
+      <div class="c-game-window" id="pitGameWindow"></div>
+    </section>
+
+    <section data-widget="laps-cards" class="c-laps">
+      <div class="c-laps-head"><span class="c-title">Laps</span><span id="lap-heading" class="c-laps-note">Waiting for race laps</span></div>
+      <div class="race-laps-hero">
+        <article class="race-laps-card race-laps-card-you">
+          <div class="race-laps-card-label">YOU <span id="you-name"></span><b id="you-lap-label" class="race-laps-card-lap">LAP —</b></div>
+          <div class="race-laps-card-time" id="you-time">—:——.———</div>
+          <div class="race-laps-card-tyre" id="you-tyre">Tyre unavailable</div>
+        </article>
+        <article class="race-laps-card race-laps-card-rival">
+          <div class="race-laps-card-label"><span id="rival-label">FRIEND <span id="rival-name"></span></span><b id="rival-lap-label" class="race-laps-card-lap">LAP —</b></div>
+          <div class="race-laps-card-time" id="rival-time">—:——.———</div>
+          <div class="race-laps-card-tyre" id="rival-tyre">Tyre unavailable</div>
+        </article>
+      </div>
+    </section>
+
+    <section data-widget="laps-history" class="c-laps">
+      <div class="race-laps-history">
+        <div class="race-laps-table-head">
+          <div>LAP</div><div>YOU · TIME / TYRE / AGE</div><div id="rival-column-heading">FRIEND · TIME / TYRE / AGE</div>
+        </div>
+        <div class="race-laps-table-scroll" id="history-rows"><div class="race-laps-empty">Waiting for completed laps.</div></div>
+        <span id="history-count" hidden></span>
+      </div>
+    </section>
+
+    <section data-widget="quali-delta" class="c-delta" id="qualiDelta">
+      <div class="c-delta-main">
+        <span class="c-delta-label" id="referenceLabel">Your best</span>
+        <span class="c-delta-value" id="deltaValue">--</span>
+        <span class="c-delta-badge" id="invalidBadge" hidden>Invalid</span>
+        <span class="c-delta-sub" id="referenceInfo">No lap yet</span>
+      </div>
+      <div class="c-delta-side">
+        <span class="c-delta-label">Current lap</span>
+        <span class="c-delta-lap" id="currentLapTime">--:--.---</span>
+      </div>
+    </section>
+
+    <section data-widget="reference" class="c-reference">
+      <div class="c-segmented seg" role="group" aria-label="Delta reference lap">
+        <button type="button" data-ref="user">Your best</button>
+        <button type="button" data-ref="coop">Friend</button>
+        <button type="button" data-ref="overall">Overall</button>
+      </div>
+      <select id="h2hHistoryWeekend" class="history-select" aria-label="Weekend"><option value="">Live qualifying</option></select>
+      <select id="h2hHistorySegment" class="history-select" aria-label="Session" disabled><option value="">Select Q/SQ session…</option></select>
+      <select id="h2hLiveScope" class="history-select" aria-label="Lap pool">
+        <option value="weekend">All Q1–Q3 / SQ1–SQ3</option>
+        <option value="session">Current session only</option>
+      </select>
+      <span id="h2hHistoryStatus" class="history-status">Live</span>
+    </section>
+
+    <section data-widget="best-you" class="c-best">
+      <article class="race-laps-card race-laps-card-you">
+        <div class="race-laps-card-label">YOU<b class="race-laps-card-lap" id="qYouSegment"></b></div>
+        <div class="race-laps-card-time" id="qYouTime">—:——.———</div>
+        <div class="c-best-sub" id="qYouGap">No lap yet</div>
+      </article>
+    </section>
+
+    <section data-widget="best-conor" class="c-best">
+      <article class="race-laps-card race-laps-card-rival">
+        <div class="race-laps-card-label">FRIEND<b class="race-laps-card-lap" id="qCoopSegment"></b></div>
+        <div class="race-laps-card-time" id="qCoopTime">—:——.———</div>
+        <div class="c-best-sub" id="qCoopGap">No lap yet</div>
+      </article>
+    </section>
+
+    <section data-widget="field" class="c-card c-field-card">
+      <div class="c-title">Classification</div>
+      <div class="c-field" id="qualiField"></div>
+    </section>
+
+    <section data-widget="setuprun" class="c-card c-setup-run" aria-label="Setup run controls">
+      <div class="c-title">Setup run<span class="setup-record-state" id="customSetupState">IDLE</span></div>
+      <div class="c-setup-fields">
+        <div class="setup-control">
+          <label for="customSetupTrack">Track</label>
+          <select id="customSetupTrack"><option value="">Waiting for track…</option></select>
+        </div>
+        <div class="setup-control">
+          <label for="customSetupVersion">Version</label>
+          <input id="customSetupVersion" type="text" list="customSetupVersions" placeholder="v1" autocomplete="off">
+          <datalist id="customSetupVersions"></datalist>
+        </div>
+      </div>
+      <div class="c-setup-actions">
+        <button type="button" class="setup-button setup-button-primary" id="customSetupStart" disabled>START SETUP RUN</button>
+        <button type="button" class="setup-button" id="customSetupFinish" disabled>FINISH RUN</button>
+      </div>
+      <div class="c-setup-note" id="customSetupName">Run name: --</div>
+      <div class="c-setup-note" id="customSetupNote"></div>
+    </section>
+
+    <section data-widget="replay" class="c-replay" id="replayWidget">
+      <div class="c-replay-laps" id="replayLaps"></div>
+      <div class="c-replay-stage" id="replayStage">
+        <div class="c-replay-readout" id="replayReadout"></div>
+        <div class="c-replay-note" id="replayNote">Waiting for laps</div>
+      </div>
+      <div class="c-replay-bar">
+        <button type="button" class="btn" id="replayPlay" disabled>Play</button>
+        <button type="button" class="btn" id="replayStepBack" title="Back 0.05 s (left arrow; with Shift 0.5 s)" aria-label="Step back" disabled>−</button>
+        <button type="button" class="btn" id="replayStepOn" title="On 0.05 s (right arrow; with Shift 0.5 s)" aria-label="Step on" disabled>+</button>
+        <select class="select" id="replaySpeed" aria-label="Speed" disabled></select>
+        <button type="button" class="btn" id="replayLoop" title="Replay from 150 m before the turn to 100 m after it. [ and ] change turn." aria-pressed="false" disabled>Loop turn</button>
+        <div class="c-segmented seg" id="replayFollow" role="group" aria-label="Camera"></div>
+        <button type="button" class="btn" id="replayResetCamera" title="Put the camera back" disabled>Reset</button>
+        <input type="range" id="replayTimeline" data-timeline aria-label="Time in the lap" min="0" max="1000" step="1" value="0" disabled>
+        <span class="c-replay-time"><span id="replayNow">0:00.000</span> / <span id="replayTotal">--:--.---</span></span>
+      </div>
+    </section>
+
+    <section data-widget="h2h-controls" class="c-h2h-controls">
+        <select id="h2hDriverSelect" class="h2h-select"><option>Select Driver...</option></select>
+        <div class="toggle-row">
+          <label class="toggle-chip"><input type="checkbox" class="chart-toggle" data-chart="time" checked><span>Delta time</span></label>
+          <label class="toggle-chip"><input type="checkbox" class="chart-toggle" data-chart="speed" checked><span>Speed</span></label>
+          <label class="toggle-chip"><input type="checkbox" class="chart-toggle" data-chart="throt" checked><span>Throttle</span></label>
+          <label class="toggle-chip"><input type="checkbox" class="chart-toggle" data-chart="brake" checked><span>Brake</span></label>
+          <label class="toggle-chip"><input type="checkbox" class="chart-toggle" data-chart="ers" checked><span>ERS %</span></label>
+        </div>
+    </section>
+
+    <section data-widget="h2h-legend" class="quali-legend c-legend">
+        <div><span class="swatch" id="h2hRivalSwatch"></span><span id="h2hRivalLabel">Rival's best</span></div>
+        <div><span class="swatch" style="background: var(--driver-callum)"></span>Your best</div>
+        <div id="h2hTimes" class="c-legend-end">-- vs --</div>
+    </section>
+
+    <section data-widget="h2h-time" class="c-telemetry">
+      <div class="chart-box" id="boxTime">
+        <div class="c-delta-control">
+          <h3>Delta s</h3>
+          <label>Y ±<span id="deltaYVal">3.0</span>s</label>
+          <input type="range" id="deltaYSlider" min="1" max="10" step="0.5" value="3">
+        </div>
+        <canvas id="hTime"></canvas>
+      </div>
+    </section>
+
+    <section data-widget="h2h-speed" class="c-telemetry"><div class="chart-box" id="boxSpeed"><h3>Speed</h3><canvas id="hSpeed"></canvas></div></section>
+    <section data-widget="h2h-throt" class="c-telemetry"><div class="chart-box" id="boxThrot"><h3>Throttle</h3><canvas id="hThrot"></canvas></div></section>
+    <section data-widget="h2h-brake" class="c-telemetry"><div class="chart-box" id="boxBrake"><h3>Brake</h3><canvas id="hBrake"></canvas></div></section>
+    <section data-widget="h2h-ers" class="c-telemetry"><div class="chart-box" id="boxErs"><h3>ERS %</h3><canvas id="hErs"></canvas></div></section>
+  </div>
+</div>
+
+<aside class="c-layout-panel" id="layoutPanel" aria-label="Layout" hidden>
+  <div class="c-layout-head">
+    <b>Layout: <span id="layoutMode">Race</span></b>
+    <button type="button" class="btn" id="layoutClose" aria-label="Close layout menu">×</button>
+  </div>
+  <div class="c-layout-actions">
+    <button type="button" class="btn is-primary" id="layoutSave">Save as default</button>
+    <button type="button" class="btn" id="layoutLock">Unlocked</button>
+    <button type="button" class="btn" id="layoutRevert">Back to saved</button>
+    <button type="button" class="btn" id="layoutFactory">Original layout</button>
+  </div>
+  <div class="c-layout-status" id="layoutStatus"></div>
+  <input type="search" class="input" id="layoutFilter" placeholder="Find an element" aria-label="Find an element" autocomplete="off">
+  <div class="c-layout-list" id="layoutList"></div>
+</aside>
+<div class="c-drop-cover" id="layoutCover" hidden></div>
+<div class="c-drop-hint" id="layoutHint" hidden></div>
+<div class="c-drag-ghost" id="layoutGhost" hidden></div>
+
+
+<script src="chart.umd.js"></script>
+<script src="kit.js"></script>
+<script src="custom.js"></script>
+</body>
+</html>

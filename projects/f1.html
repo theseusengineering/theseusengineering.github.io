@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Telemetry, live race data and 3D replays | Cal’s Workshop</title>
+<meta name="description" content="Live timing, tyre and 3D replay pages for the F1 25 game, with a real race start and two qualifying laps you can replay.">
+<link rel="preload" href="../fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+<a class="name" href="../index.html">Cal’s Workshop</a>
+<nav aria-label="Main"><a href="../contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav>
+</header>
+<main id="main" class="wrap">
+<h1 style="padding-top:24px">F1 Telemetry</h1>
+<p class="lede" style="margin-top:8px">I race F1 25 with my friends in a group championship, and we’re very competitive.</p>
+<p>While you drive, the game sends out live telemetry as UDP packets, about a million in a race: every car’s position, speed, tyres and pedals. Anyone can write software that listens. I wanted to know exactly where I was losing time, so I wrote my own: live pages for racing, 3D replays, and a race engineer I can talk to.</p>
+
+<h2>The Steward’s Room</h2>
+<p>When two of us touch, somebody has to decide whose fault it was. I built the Steward’s Room for that. It rebuilds a whole race in 3D from the recorded packets, 60 times a second, and measures the gap between any two cars against the FIA’s racing guidelines.</p>
+<p>This is the working page, with the start of our Mexico race, and two laps from qualifying.</p>
+<div class="viewer" id="room" data-src="f1-real/stewards.html?id=room&amp;race=race-start" data-name="The Steward’s Room">
+<div class="viewbar" role="group" aria-label="Replay"><button type="button" class="pause" data-race="race-start" aria-pressed="true">Race start, 22 cars</button><button type="button" class="pause" data-race="two-laps" aria-pressed="false">My lap against my friend’s</button><button type="button" class="pause full-btn">Full screen</button></div>
+<div class="viewwin"><picture><source media="(max-width:700px)" srcset="../img/f1-room-phone.webp"><img src="../img/f1-room.webp" width="1406" height="754" alt="The Steward’s Room at lights out: the timing tower on the left, 22 cars on the grid and the steward panel on the right"></picture><p class="viewnote" role="status"></p></div>
+</div>
+<ul class="tips"><li>Try <b>Cockpit</b>, which has working mirrors, then <b>TV</b> and <b>Heli</b>.</li><li>Click two drivers in the timing tower to compare them. <b>RUS</b> and <b>OCO</b> fight through the first five corners.</li><li><b>Telemetry</b> opens speed, throttle, brake and steering for both cars.</li><li>Click inside once, then scroll to zoom.</li></ul>
+
+<h2>Where I found 0.542 seconds</h2>
+<p>This is my qualifying page, showing the same two laps. Mine is blue and my friend’s is orange. They were set separately, so the cars can overlap.</p>
+<p>The top graph is the gap between us: red while I’m behind, green while I’m ahead. I was still 0.12 seconds down into the first corner. Between 1,500 and 3,400 metres I gained 0.425 seconds, most of the 0.542 I won by.</p>
+<div class="viewer" id="quali" data-src="f1-real/custom.html?id=quali" data-name="The qualifying page">
+<div class="viewbar"><button type="button" class="pause full-btn">Full screen</button></div>
+<div class="viewwin"><picture><source media="(max-width:700px)" srcset="../img/f1-quali-phone.webp"><img src="../img/f1-quali.webp" width="1406" height="754" alt="The qualifying page: both lap times, the classification, a 3D replay of the two laps and graphs of time gap, speed, throttle, brake and battery" loading="lazy"></picture><p class="viewnote" role="status"></p></div>
+</div>
+<ul class="tips"><li>Click any graph and both cars jump to that part of the lap.</li><li><b>Loop turn</b> repeats one corner. Click the replay, then drag to look around or scroll to zoom.</li><li>I’m Depthstrider101 and my friend is spacious_ledger8. A minus means I’m ahead.</li><li>The menu above the graphs swaps my friend for another driver. The <b>B</b> and <b>C</b> menus do the same in the replay.</li><li>Shaded parts: DRS open on speed, wheelspin on throttle, locked brakes on brake, and overtake mode on battery (ERS).</li></ul>
+
+<h2>How I made the track maps</h2>
+<p>The game sends positions, but it doesn’t send the track. To see how close a car was to the edge, I had to build the track myself. I’ve now done all 24 circuits.</p>
+<figure class="build" id="build">
+<div class="buildpic"><img src="../img/trackmap-1.webp" width="1200" height="672" alt="Dots marking both edges of the track, close together in the corners" loading="lazy"><img src="../img/trackmap-2.webp" width="1200" height="672" alt="The dark road drawn between the dots" loading="lazy"><img src="../img/trackmap-3.webp" width="1200" height="672" alt="Grass, concrete, buildings and painted run-off around the road" loading="lazy"><img src="../img/trackmap-4.webp" width="1200" height="672" alt="Kerbs, walls, fences and boards along both sides of the road" loading="lazy"><img src="../img/trackmap-5.webp" width="1200" height="672" alt="The finished stadium corner with grandstands and trees" loading="lazy"></div>
+<ol class="buildsteps">
+<li><button type="button" aria-pressed="false">Trace</button><p>I placed 456 points by hand along both edges of the track on a satellite photo. Then I stretched and turned the trace until it fitted where the cars really drive in the game.</p></li>
+<li><button type="button" aria-pressed="false">Track edges</button><p>Later I found the game’s own white lines on EA’s Racenet site, and those became the edges. My hand trace was typically about a metre out. I checked the new lines against the kerbs that cars’ tyres felt in the game, and they typically agreed to within 10 cm.</p></li>
+<li><button type="button" aria-pressed="false">Ground</button><p>The heights come from recorded laps. The satellite photo only decides what goes where: grass, concrete, gravel and paint are all redrawn as flat colours.</p></li>
+<li><button type="button" aria-pressed="false">Walls and kerbs</button><p>Each wall, fence and board is placed from the onboard video of the 2025 pole lap, matched to the distance around the lap.</p></li>
+<li><button type="button" aria-pressed="false">Stands and trees</button><p>The grandstands come from satellite photos taken on a race weekend. Then the whole lap was checked from the driver’s eye, 58 views for Mexico, and anything that didn’t match was fixed.</p></li>
+</ol>
+</figure>
+
+<h2>The pages I race with</h2>
+<div class="side even">
+<figure style="margin:0"><video src="../files/f1-replay.mp4" poster="../img/card-f1-1200.webp" width="960" height="1088" muted loop playsinline data-loop preload="none" aria-label="The race page above the qualifying page, a radio question and answer, then the 3D replay of the two laps filling the picture"></video></figure>
+<div>
+<p>The race page is on top: gaps, tyre wear and all 22 cars. The qualifying page is underneath, as it looked that weekend.</p>
+<p>I can also hold a button on the wheel, ask a question and get a spoken answer. The one in the video is real, from the Mexico race, shown as text.</p>
+</div>
+</div>
+<p style="margin-top:72px"><a href="flx4.html">Next project: Standalone FLX4</a></p>
+</main>
+<footer id="contact"><div class="wrap"><h2>Contact</h2><p>Callum Flint, Sydney. <a href="mailto:callum.flint@gmail.com">callum.flint@gmail.com</a></p><div><span>© 2026 Callum Flint, Theseus Engineering</span><a href="https://github.com/theseusengineering">github.com/theseusengineering</a></div></div></footer>
+<script>
+(()=>{const box=document.getElementById("build"),im=[...box.querySelectorAll("img")],li=[...box.querySelectorAll("li")];
+const show=n=>{im.forEach((e,i)=>e.classList.toggle("on",i===n));li.forEach((e,i)=>{e.classList.toggle("on",i===n);e.firstElementChild.setAttribute("aria-pressed",i===n)})};
+li.forEach((e,i)=>e.firstElementChild.onclick=()=>show(i));box.classList.add("live");show(im.length-1)})();
+</script>
+<script src="../motion.js"></script>
+<script src="f1-viewers.js"></script>
+</body>
+</html>

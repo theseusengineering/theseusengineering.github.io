@@ -1,0 +1,45 @@
+@font-face{font-family:Overpass;src:url(../fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+html{background:#050607;color-scheme:dark}
+body{margin:0;color:#e9ecef;font:400 1.125rem/1.5 Overpass,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid #6db1ff;outline-offset:4px;border-radius:2px}
+#bench{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;transition:opacity .8s}
+.tags{transition:opacity .3s}
+.wait canvas,.wait .tags,.flying .tags,.flying #benchnote{opacity:0}
+.wait::before{content:"Setting up the bench";position:absolute;inset:50% 0 auto;text-align:center;color:#c3c9cf;opacity:0;animation:slow 0s .9s forwards}
+@keyframes slow{to{opacity:1}}
+header{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding:26px 36px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:clamp(1.375rem,2.2vw,1.875rem);font-weight:600;letter-spacing:0;line-height:1.1}
+header p{margin:6px 0 0;color:#c3c9cf;font-size:1.0625rem;text-shadow:0 0 8px #050607,0 0 3px #050607}
+header nav{display:flex;gap:24px}header nav a{padding:8px 0;text-underline-offset:.2em;text-decoration-thickness:1px}
+.live .tags a{position:absolute;left:0;top:0;padding:7px 12px 6px;background:rgba(5,6,7,.78);border-radius:4px;white-space:nowrap;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:clamp(.9375rem,1.25vw,1.125rem);line-height:1.2;color:#c3c9cf;text-decoration:none;cursor:pointer;transition:color .2s,opacity .2s}
+.live .tags a.off{opacity:0;pointer-events:none}
+.live .tags a::after{content:"";display:block;height:2px;margin-top:5px;background:#6db1ff;transform:scaleX(0);transition:transform .25s}
+.live .tags a.on{color:#fff}.live .tags a.on::after{transform:none}
+.live .tags .onbench{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+#bench::after{content:"";position:absolute;inset:0;background:#050607;opacity:0;pointer-events:none;transition:opacity .42s}
+#bench.leaving::after{opacity:1}
+#benchnote{position:absolute;left:0;margin:0;text-align:center;color:#e9ecef;pointer-events:none;transition:opacity .2s}
+/* no 3D: a plain list */
+#bench:not(.live) canvas{display:none}
+#bench:not(.live) .tags{padding:120px 36px;display:grid;gap:18px;font-size:1.5rem}
+/* upright screens: the words get their own dark bands above and below the bench */
+.narrow{touch-action:none}.narrow *{touch-action:none}
+.narrow canvas{top:var(--head,90px);height:calc(100% - var(--head,90px) - 76px)}
+.narrow header{align-items:baseline;gap:0 16px;padding:14px 20px 12px;background:#050607}.narrow header>div{display:contents}.narrow header nav{gap:18px;order:1}.narrow header p{order:2;width:100%;margin:2px 0 0;font-size:1rem;line-height:1.35;text-shadow:none}
+.narrow #benchnote{top:auto;bottom:0;width:calc(100% - 124px);height:76px;padding:0 8px 0 20px;text-align:left;display:grid;place-content:center;white-space:normal;text-wrap:balance;font-size:1.0625rem;line-height:1.35}
+#zoom{display:none}.live.narrow #zoom{position:absolute;right:16px;bottom:15px;display:flex;gap:8px}#zoom button{width:46px;height:46px;padding:0;border:1px solid #3a4148;border-radius:4px;background:#15181b;color:#e9ecef;font:600 1.5rem/1 Archivo,Arial,sans-serif;cursor:pointer;touch-action:manipulation}#zoom button:disabled{color:#5d656d;border-color:#262b30}.flying #zoom{opacity:0}
+/* seen whole, the lettering on the bench is too small to read, so the names sit over the projects instead */
+.live.narrow.far .tags .onbench{clip-path:none;width:min-content;height:auto;padding:4px 6px 3px;font-size:.8125rem;white-space:normal;text-align:center;line-height:1.15}.live.narrow.far .tags a::after{display:none}
+/* a phone on its side: one line of words, and the bench gets the rest */
+#bench.low{min-height:280px}.low canvas{height:calc(100% - var(--head,56px))}.low header{flex-wrap:nowrap;align-items:center;gap:0 20px;padding:6px 20px}.low header h1{white-space:nowrap}.low header p{order:1;width:auto;flex:1;margin:0;font-size:.875rem}.low header nav{order:2}
+#bench.low #benchnote{display:none}.live.low #zoom{flex-direction:column-reverse}
+@media(max-width:359px){.live.narrow.far .tags .onbench{font-size:.6875rem;padding:3px 4px 2px}}
+@media(prefers-reduced-motion:reduce){*,::after{transition:none!important}}
+
+/* keep the line under the name clear of the tools on the wall */
+@media(min-width:761px){#bench:not(.narrow) header p{max-width:20.6em}}

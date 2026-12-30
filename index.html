@@ -1,59 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-AU">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Theseus 3D | Home</title>
-
-  <!-- Michroma Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cal’s Workshop</title>
+<meta name="description" content="A 3D workbench of engineering projects by Callum Flint in Sydney. Pick one up to see how it works.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="bench/bench.css">
 </head>
 <body>
-  <!-- Global Nav -->
-  <header>
-    <nav>
-      <a href="index.html" class="logo">Theseus 3D</a>
-      <ul class="nav-links">
-        <li><a href="products.html">Products</a></li>
-        <li><a href="custom-design.html">Custom Designs</a></li>
-        <li><a href="stl-upload.html">STL File Upload</a></li>
-        <li><a href="cart.html" id="cartLink">Cart</a></li>
-      </ul>
-    </nav>
-  </header>
-  
-  <!-- Hero / Landing Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <h1>Theseus 3D</h1>
-      <p>High-quality 3D printing and custom designs on request.</p>
-      <button class="explore-products" onclick="location.href='products.html';">Explore Products</button>
-    </div>
-  </section>
-
-  <!-- Featured Product Section -->
-  <section class="featured-product section">
-    <h2>Featured Product</h2>
-    <div class="product-feature">
-      <img src="https://via.placeholder.com/300" alt="Featured Product" />
-      <div class="product-feature-info">
-        <h3>Featured Product Name placeholder</h3>
-        <p class="price">$50.00</p>
-        <p>Short description of the featured product goes here.</p>
-        <!-- Just as an example, link to chess-plus.html -->
-        <button onclick="location.href='chess-plus.html';">View Details</button>
-      </div>
-    </div>
-  </section>
-  
-  <footer>
-    <p>&copy; 2025 Theseus 3D. All rights reserved.</p>
-  </footer>
-
-  <script src="script.js"></script>
+<main id="bench">
+<script>/* keeps the plain list hidden while the 3D bench loads; bench.js brings it back if there is no 3D */document.getElementById("bench").className="live wait"+(innerWidth/innerHeight<1.15?" narrow":innerHeight<520&&matchMedia("(pointer:coarse)").matches?" narrow low":"")</script>
+<canvas aria-hidden="true"></canvas>
+<header><div><h1>Cal’s Workshop</h1><p>Callum Flint, engineering student in Sydney. Pick a project to see how it works.</p></div><nav aria-label="Main"><a href="contact.html">Contact</a><a href="https://github.com/theseusengineering">GitHub</a></nav></header>
+<nav class="tags" aria-label="Projects">
+<a data-item="larp" data-say="A projector that makes CAD models look solid on my desk" href="projects/larp.html">L.A.R.P</a>
+<a data-item="manta" data-say="A 1.2&nbsp;m self-driving catamaran for photographing coral reefs" href="projects/manta.html">M.A.N.T.A.</a>
+<a data-item="turbomap" href="projects/turbomap.html" data-say="A map I built for planning hiking and paddling trips">TurboMap</a>
+<a data-item="f1" data-say="Live race data and 3D replays from the F1&nbsp;25 game" href="projects/f1.html">F1 Telemetry</a>
+<a data-item="flx4" href="projects/flx4.html" data-say="A DJ controller that runs without a laptop">Standalone FLX4</a>
+</nav>
+<p id="benchnote"></p>
+<div id="zoom"><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button></div>
+</main>
+<script src="bench/three-kit.js"></script>
+<script src="bench/screens.js"></script>
+<script src="bench/wheel-model.js"></script>
+<script src="bench/tools-model.js"></script>
+<script src="bench/arm-model.js"></script>
+<script src="bench/light.js"></script>
+<script src="bench/bench.js"></script>
 </body>
 </html>
